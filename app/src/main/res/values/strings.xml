@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CarDialer</string>
+
+    <string name="nav_favorites">Favorites</string>
+    <string name="nav_recents">Recents</string>
+    <string name="nav_contacts">Contacts</string>
+    <string name="nav_keypad">Keypad</string>
+    <string name="nav_settings">Settings</string>
+
+
+    <string name="keypad_call">Call</string>
+    <string name="keypad_delete">Delete</string>
+    <string name="keypad_hint">Enter a number</string>
+    <string name="no_dialer_available">No app can place calls on this device</string>
+
+    <string name="settings_calls">Calls</string>
+    <string name="settings_call_mode">Call mode</string>
+    <string name="call_mode_auto">Automatic</string>
+    <string name="call_mode_bluetooth">Bluetooth phone</string>
+    <string name="call_mode_sim">Head unit SIM</string>
+    <string name="settings_call_mode_desc">Bluetooth uses the connected phone for calls, contacts and history. SIM uses the head unit\'s own SIM card.</string>
+
+    <string name="settings_contacts">Contacts</string>
+    <string name="source_bluetooth">Connected phone (Bluetooth)</string>
+    <string name="source_device">Head unit contacts</string>
+    <string name="source_google">Google account</string>
+
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_auto">Automatic</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_ui_scale">Interface size</string>
+    <string name="settings_ui_scale_auto">Automatic (%1$d%%)</string>
+    <string name="settings_font_scale">Text size</string>
+    <string name="settings_favorites_layout">Favorites view</string>
+    <string name="layout_grid">Grid</string>
+    <string name="layout_list">List</string>
+
+    <string name="settings_device">Device</string>
+    <string name="device_model">Model</string>
+    <string name="device_android">Android</string>
+    <string name="device_screen">Screen</string>
+    <string name="device_ui_area">Interface area</string>
+    <string name="device_telephony">Telephony (SIM)</string>
+    <string name="device_bluetooth">Bluetooth</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+
+    <string name="settings_accent">Accent color</string>
+    <string name="color_red">Red</string>
+    <string name="color_orange">Orange</string>
+    <string name="color_yellow">Yellow</string>
+    <string name="color_green">Green</string>
+    <string name="color_teal">Teal</string>
+    <string name="color_light_blue">Light blue</string>
+    <string name="color_blue">Blue</string>
+    <string name="color_indigo">Indigo</string>
+    <string name="color_purple">Purple</string>
+    <string name="color_pink">Pink</string>
+    <string name="color_brown">Brown</string>
+    <string name="color_silver">Silver</string>
+
+    <string name="type_mobile">Mobile</string>
+    <string name="type_home">Home</string>
+    <string name="type_work">Work</string>
+    <string name="type_main">Main</string>
+    <string name="type_other">Other</string>
+    <string name="search_hint">Search contacts</string>
+    <string name="search_clear">Clear search</string>
+    <string name="voice_search">Voice search</string>
+    <string name="voice_prompt">Say a name</string>
+    <string name="contacts_none">No contacts with a phone number</string>
+    <string name="contacts_no_results">No contacts found</string>
+    <string name="contacts_permission_text">Allow access to contacts to see them here</string>
+    <string name="contacts_permission_button">Allow access</string>
+    <string name="number_default">Default</string>
+    <string name="number_set_default">Set as default number</string>
+
+    <string name="settings_language">Language</string>
+    <string name="language_auto">Automatic (system language)</string>
+    <string name="settings_country_prefix">Default country prefix</string>
+    <string name="settings_country_prefix_desc">Used to convert numbers between national and international format</string>
+    <string name="settings_country_prefix_invalid">Enter a prefix such as +39</string>
+    <string name="settings_number_format">Outgoing number format</string>
+    <string name="format_auto">Automatic: as saved; if the call does not start, retry with the other formats</string>
+    <string name="format_as_saved">As saved in contacts</string>
+    <string name="format_plus">International with + (%1$s)</string>
+    <string name="format_00">International with 00 (%1$s)</string>
+    <string name="format_national">National, without prefix (%1$s)</string>
+
+    <string name="call_unknown_number">Private number</string>
+    <string name="call_status_incoming">Incoming call</string>
+    <string name="call_status_ongoing">Call in progress</string>
+    <string name="call_status_dialing">Calling…</string>
+    <string name="call_status_on_hold">On hold</string>
+    <string name="call_status_ended">Call ended</string>
+    <string name="call_answer">Answer</string>
+    <string name="call_reject">Decline</string>
+    <string name="call_hangup">Hang up</string>
+    <string name="call_mute">Mute</string>
+    <string name="call_hold">Hold</string>
+    <string name="call_volume_down">Volume down</string>
+    <string name="call_volume_up">Volume up</string>
+    <string name="call_keypad_hide">Hide</string>
+    <string name="call_retrying">The call did not start: retrying as %1$s</string>
+    <string name="call_failed">The call did not start in any number format</string>
+    <string name="permissions_needed">Some permissions are missing: calls, contacts or call history may not work</string>
+
+    <string name="default_dialer_title">Default phone app</string>
+    <string name="default_dialer_yes">CarDialer is the default phone app: it shows and controls SIM calls and calls through Android Bluetooth.</string>
+    <string name="default_dialer_no">To show the call screen for SIM calls and calls through Android Bluetooth, CarDialer must be the default phone app. Not needed for FYT/ATOTO head units.</string>
+    <string name="default_dialer_set">Set as default</string>
+    <string name="channels_title">Detected call channels</string>
+    <string name="channel_in_use">In use</string>
+    <string name="channels_accounts">Android call accounts:\n%1$s</string>
+    <string name="backend_fyt">Bluetooth phone (FYT/ATOTO module)</string>
+    <string name="backend_hfp">Bluetooth phone (Android)</string>
+    <string name="backend_sim">Head unit SIM</string>
+    <string name="backend_system">System dialer</string>
+    <string name="fyt_diagnostics">FYT diagnostics</string>
+    <string name="fyt_connected">Connected</string>
+    <string name="fyt_not_connected">Not connected</string>
+    <string name="fyt_download_phonebook">Download phonebook</string>
+    <string name="fyt_copy_log">Copy log</string>
+    <string name="fyt_clear_log">Clear</string>
+    <string name="fyt_diagnostics_hint">Raw messages from the head unit Bluetooth module. Make a call, receive one and download the phonebook, then copy the log: it is used to calibrate the protocol.</string>
+    <string name="back">Back</string>
+    <string name="audio_title">Call audio</string>
+    <string name="audio_mic_unsupported">During calls the microphone is handled by the Bluetooth chip or the modem: this head unit does not let apps change gain, limiter or noise reduction. Use the microphone test to check level and position.</string>
+    <string name="audio_mic_supported">The head unit lets you adjust the microphone during calls.</string>
+    <string name="mic_test">Microphone test</string>
+
+    <string name="mic_test_hint">Speak at your normal volume from the driving position. The level should mostly stay in the green and reach the yellow when you speak; red means clipping. These controls apply to this test: during calls the head unit handles the microphone.</string>
+    <string name="mic_level">Level</string>
+    <string name="mic_clipping">Clipping!</string>
+    <string name="mic_listen">Start</string>
+    <string name="mic_stop">Stop</string>
+    <string name="mic_record_play">Record 5 s and play back</string>
+    <string name="mic_recording">Recording… (stop)</string>
+    <string name="mic_playing">Playing… (stop)</string>
+    <string name="mic_gain">Gain: %1$d dB</string>
+    <string name="mic_limiter">Automatic limiter (avoids clipping)</string>
+    <string name="mic_noise_suppression">Reduce background noise</string>
+    <string name="mic_noise_unavailable">Noise reduction is not available on this device.</string>
+    <string name="notification_channel_incoming">Incoming calls</string>
+    <string name="notification_channel_ongoing">Ongoing calls</string>
+    <string name="favorite_add">Add to favorites</string>
+    <string name="favorite_remove">Remove from favorites</string>
+    <string name="favorites_edit">Edit favorites</string>
+    <string name="favorites_done">Done</string>
+    <string name="favorites_edit_hint">Drag to reorder (in the grid, press and hold first), tap × to remove.</string>
+    <string name="favorites_drag">Drag to reorder</string>
+    <string name="favorites_empty_hint">No favorites yet.\nIn Contacts, press and hold a contact and tap “Add to favorites”.</string>
+    <string name="favorites_import">Import %1$d starred contacts</string>
+    <string name="recents_permission_text">Allow access to the call history to see it here</string>
+    <string name="recents_all">All</string>
+    <string name="recents_missed">Missed</string>
+    <string name="recents_incoming">Incoming</string>
+    <string name="recents_outgoing">Outgoing</string>
+    <string name="recents_none">No calls</string>
+    <string name="recents_today">Today</string>
+    <string name="recents_yesterday">Yesterday</string>
+</resources>

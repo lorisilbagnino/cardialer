@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lingue disponibili (Android 13+ le mostra anche in Impostazioni › App › Lingua).
+     Per aggiungerne una: values-xx/strings.xml, una riga qui e una in AppLanguages.kt. -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="en" />
+    <locale android:name="it" />
+</locale-config>

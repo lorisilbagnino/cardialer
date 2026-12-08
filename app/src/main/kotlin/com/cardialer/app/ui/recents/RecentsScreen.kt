@@ -1,0 +1,186 @@
+package com.cardialer.app.ui.recents
+
+import android.Manifest
+import android.text.format.DateFormat
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.CallMade
+import androidx.compose.material.icons.automirrored.filled.CallMissed
+import androidx.compose.material.icons.automirrored.filled.CallReceived
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.cardialer.app.R
+import com.cardialer.app.call.formatDuration
+import com.cardialer.app.ui.common.ContactAvatar
+import com.cardialer.app.ui.common.PermissionGate
+import com.cardialer.app.ui.common.placeCall
+import com.cardialer.app.ui.contacts.NumbersSheet
+import com.cardialer.core.model.CallDirection
+import com.cardialer.core.model.Contact
+import com.cardialer.core.model.DataSource
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.util.Date
+
+@Composable
+fun RecentsScreen(modifier: Modifier = Modifier, viewModel: RecentsViewModel = hiltViewModel()) {
+    PermissionGate(Manifest.permission.READ_CALL_LOG, Icons.Filled.History, R.string.recents_permission_text, onGranted = viewModel::refresh) {
+        Recents(modifier, viewModel)
+    }
+}
+
+@Composable
+private fun Recents(modifier: Modifier, viewModel: RecentsViewModel) {
+    val context = LocalContext.current
+    val ui by viewModel.ui.collectAsStateWithLifecycle()
+    val filter by viewModel.filter.collectAsStateWithLifecycle()
+    var sheet by remember { mutableStateOf<Contact?>(null) }
+
+    Column(modifier.fillMaxSize().padding(start = 16.dp, top = 16.dp, end = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            listOf(
+                RecentsFilter.ALL to R.string.recents_all,
+                RecentsFilter.MISSED to R.string.recents_missed,
+                RecentsFilter.INCOMING to R.string.recents_incoming,
+                RecentsFilter.OUTGOING to R.string.recents_outgoing,
+            ).forEach { (f, label) ->
+                FilterChip(
+                    selected = filter == f,
+                    onClick = { viewModel.setFilter(f) },
+                    label = { Text(stringResource(label), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(vertical = 12.dp, horizontal = 4.dp)) },
+                )
+            }
+        }
+        if (!ui.loading && ui.rows.isEmpty()) {
+            Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)) {
+                Icon(Icons.Filled.History, contentDescription = null, modifier = Modifier.size(64.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.recents_none), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+            }
+        } else {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
+                items(ui.rows, key = { it.key }) { row ->
+                    when (row) {
+                        is RecentsRow.Day -> Text(
+                            dayLabel(row.date),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 4.dp),
+                        )
+                        is RecentsRow.Item -> RecentItem(row, onCall = { placeCall(context, row.entry.number) }, onLongPress = { sheet = row.contact })
+                    }
+                }
+            }
+        }
+    }
+
+    sheet?.let { c ->
+        NumbersSheet(
+            contact = c,
+            onDismiss = { sheet = null },
+            onCall = { number ->
+                sheet = null
+                placeCall(context, number)
+            },
+            onSetDefault = {},
+        )
+    }
+}
+
+@Composable
+private fun dayLabel(date: LocalDate): String {
+    val today = LocalDate.now()
+    return when (date) {
+        today -> stringResource(R.string.recents_today)
+        today.minusDays(1) -> stringResource(R.string.recents_yesterday)
+        else -> date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL))
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun RecentItem(row: RecentsRow.Item, onCall: () -> Unit, onLongPress: () -> Unit) {
+    val context = LocalContext.current
+    val e = row.entry
+    val missed = e.direction == CallDirection.MISSED || e.direction == CallDirection.REJECTED
+    val name = row.contact?.displayName ?: e.name ?: e.number.ifEmpty { stringResource(R.string.call_unknown_number) }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 80.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .combinedClickable(role = Role.Button, onClick = onCall, onLongClick = if (row.contact != null) onLongPress else null)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        ContactAvatar(row.contact ?: Contact(e.number, name, emptyList(), DataSource.DEVICE))
+        Column(Modifier.weight(1f)) {
+            Text(
+                if (row.count > 1) "$name (${row.count})" else name,
+                style = MaterialTheme.typography.titleLarge,
+                color = if (missed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(
+                    when (e.direction) {
+                        CallDirection.OUTGOING -> Icons.AutoMirrored.Filled.CallMade
+                        CallDirection.INCOMING -> Icons.AutoMirrored.Filled.CallReceived
+                        else -> Icons.AutoMirrored.Filled.CallMissed
+                    },
+                    contentDescription = null,
+                    tint = when (e.direction) {
+                        CallDirection.OUTGOING -> Color(0xFF42A5F5)
+                        CallDirection.INCOMING -> Color(0xFF66BB6A)
+                        else -> MaterialTheme.colorScheme.error
+                    },
+                    modifier = Modifier.size(20.dp),
+                )
+                val time = DateFormat.getTimeFormat(context).format(Date(e.timestampMillis))
+                val detail = buildString {
+                    if (row.contact != null || e.name != null) append(e.number).append(" · ")
+                    append(time)
+                    if (e.durationSeconds > 0) append(" · ").append(formatDuration(e.durationSeconds))
+                }
+                Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            }
+        }
+    }
+}

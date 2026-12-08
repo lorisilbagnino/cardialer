@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_favorites">Preferiti</string>
+    <string name="nav_recents">Recenti</string>
+    <string name="nav_contacts">Contatti</string>
+    <string name="nav_keypad">Tastierino</string>
+    <string name="nav_settings">Impostazioni</string>
+
+
+    <string name="keypad_call">Chiama</string>
+    <string name="keypad_delete">Cancella</string>
+    <string name="keypad_hint">Componi un numero</string>
+    <string name="no_dialer_available">Nessuna app può effettuare chiamate su questo dispositivo</string>
+
+    <string name="settings_calls">Chiamate</string>
+    <string name="settings_call_mode">Modalità chiamate</string>
+    <string name="call_mode_auto">Automatica</string>
+    <string name="call_mode_bluetooth">Telefono Bluetooth</string>
+    <string name="call_mode_sim">SIM autoradio</string>
+    <string name="settings_call_mode_desc">Bluetooth usa il telefono collegato per chiamate, rubrica e registro. SIM usa la scheda SIM dell\'autoradio.</string>
+
+    <string name="settings_contacts">Rubrica</string>
+    <string name="source_bluetooth">Telefono collegato (Bluetooth)</string>
+    <string name="source_device">Rubrica dell\'autoradio</string>
+    <string name="source_google">Account Google</string>
+
+    <string name="settings_appearance">Aspetto</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_auto">Automatico</string>
+    <string name="theme_light">Chiaro</string>
+    <string name="theme_dark">Scuro</string>
+    <string name="settings_ui_scale">Dimensione interfaccia</string>
+    <string name="settings_ui_scale_auto">Automatica (%1$d%%)</string>
+    <string name="settings_font_scale">Dimensione testo</string>
+    <string name="settings_favorites_layout">Vista preferiti</string>
+    <string name="layout_grid">Griglia</string>
+    <string name="layout_list">Lista</string>
+
+    <string name="settings_device">Dispositivo</string>
+    <string name="device_model">Modello</string>
+    <string name="device_android">Android</string>
+    <string name="device_screen">Schermo</string>
+    <string name="device_ui_area">Area interfaccia</string>
+    <string name="device_telephony">Telefonia (SIM)</string>
+    <string name="device_bluetooth">Bluetooth</string>
+    <string name="yes">Sì</string>
+    <string name="no">No</string>
+
+    <string name="settings_accent">Colore d\'accento</string>
+    <string name="color_red">Rosso</string>
+    <string name="color_orange">Arancione</string>
+    <string name="color_yellow">Giallo</string>
+    <string name="color_green">Verde</string>
+    <string name="color_teal">Verde acqua</string>
+    <string name="color_light_blue">Azzurro</string>
+    <string name="color_blue">Blu</string>
+    <string name="color_indigo">Indaco</string>
+    <string name="color_purple">Viola</string>
+    <string name="color_pink">Rosa</string>
+    <string name="color_brown">Marrone</string>
+    <string name="color_silver">Argento</string>
+
+    <string name="type_mobile">Cellulare</string>
+    <string name="type_home">Casa</string>
+    <string name="type_work">Lavoro</string>
+    <string name="type_main">Principale</string>
+    <string name="type_other">Altro</string>
+    <string name="search_hint">Cerca contatti</string>
+    <string name="search_clear">Cancella ricerca</string>
+    <string name="voice_search">Ricerca vocale</string>
+    <string name="voice_prompt">Di\' un nome</string>
+    <string name="contacts_none">Nessun contatto con numero di telefono</string>
+    <string name="contacts_no_results">Nessun contatto trovato</string>
+    <string name="contacts_permission_text">Consenti l\'accesso alla rubrica per vedere qui i contatti</string>
+    <string name="contacts_permission_button">Consenti accesso</string>
+    <string name="number_default">Predefinito</string>
+    <string name="number_set_default">Imposta come numero predefinito</string>
+
+    <string name="settings_language">Lingua</string>
+    <string name="language_auto">Automatica (lingua di sistema)</string>
+    <string name="settings_country_prefix">Prefisso internazionale predefinito</string>
+    <string name="settings_country_prefix_desc">Serve a convertire i numeri tra formato nazionale e internazionale</string>
+    <string name="settings_country_prefix_invalid">Inserisci un prefisso come +39</string>
+    <string name="settings_number_format">Formato del numero in uscita</string>
+    <string name="format_auto">Automatico: come in rubrica; se la chiamata non parte, riprova con gli altri formati</string>
+    <string name="format_as_saved">Come in rubrica</string>
+    <string name="format_plus">Internazionale con + (%1$s)</string>
+    <string name="format_00">Internazionale con 00 (%1$s)</string>
+    <string name="format_national">Nazionale, senza prefisso (%1$s)</string>
+
+    <string name="call_unknown_number">Numero privato</string>
+    <string name="call_status_incoming">Chiamata in arrivo</string>
+    <string name="call_status_ongoing">Chiamata in corso</string>
+    <string name="call_status_dialing">Chiamata in corso…</string>
+    <string name="call_status_on_hold">In attesa</string>
+    <string name="call_status_ended">Chiamata terminata</string>
+    <string name="call_answer">Rispondi</string>
+    <string name="call_reject">Rifiuta</string>
+    <string name="call_hangup">Riaggancia</string>
+    <string name="call_mute">Muto</string>
+    <string name="call_hold">Attesa</string>
+    <string name="call_volume_down">Abbassa volume</string>
+    <string name="call_volume_up">Alza volume</string>
+    <string name="call_keypad_hide">Nascondi</string>
+    <string name="call_retrying">La chiamata non è partita: nuovo tentativo come %1$s</string>
+    <string name="call_failed">La chiamata non è partita con nessun formato del numero</string>
+    <string name="permissions_needed">Mancano alcuni permessi: chiamate, rubrica o registro potrebbero non funzionare</string>
+
+    <string name="default_dialer_title">App telefono predefinita</string>
+    <string name="default_dialer_yes">CarDialer è l\'app telefono predefinita: mostra e controlla le chiamate SIM e quelle tramite il Bluetooth di Android.</string>
+    <string name="default_dialer_no">Per mostrare la schermata delle chiamate SIM e di quelle tramite il Bluetooth di Android, CarDialer deve essere l\'app telefono predefinita. Non serve sulle autoradio FYT/ATOTO.</string>
+    <string name="default_dialer_set">Imposta come predefinita</string>
+    <string name="channels_title">Canali di chiamata rilevati</string>
+    <string name="channel_in_use">In uso</string>
+    <string name="channels_accounts">Account di chiamata Android:\n%1$s</string>
+    <string name="backend_fyt">Telefono Bluetooth (modulo FYT/ATOTO)</string>
+    <string name="backend_hfp">Telefono Bluetooth (Android)</string>
+    <string name="backend_sim">SIM dell\'autoradio</string>
+    <string name="backend_system">Dialer di sistema</string>
+    <string name="fyt_diagnostics">Diagnostica FYT</string>
+    <string name="fyt_connected">Collegato</string>
+    <string name="fyt_not_connected">Non collegato</string>
+    <string name="fyt_download_phonebook">Scarica rubrica</string>
+    <string name="fyt_copy_log">Copia registro</string>
+    <string name="fyt_clear_log">Svuota</string>
+    <string name="fyt_diagnostics_hint">Messaggi grezzi del modulo Bluetooth dell\'autoradio. Fai una chiamata, ricevine una e scarica la rubrica, poi copia il registro: serve a tarare il protocollo.</string>
+    <string name="back">Indietro</string>
+    <string name="audio_title">Audio chiamata</string>
+    <string name="audio_mic_unsupported">Durante le chiamate il microfono è gestito dal chip Bluetooth o dal modem: questa autoradio non permette alle app di regolare guadagno, limitatore o riduzione del rumore. Usa il test del microfono per verificarne livello e posizione.</string>
+    <string name="audio_mic_supported">L\'autoradio permette di regolare il microfono durante le chiamate.</string>
+    <string name="mic_test">Test microfono</string>
+
+    <string name="mic_test_hint">Parla col tuo tono normale dalla posizione di guida. Il livello deve stare quasi sempre nel verde e arrivare al giallo quando parli; il rosso indica distorsione. Questi controlli valgono per il test: durante le chiamate il microfono lo gestisce l\'autoradio.</string>
+    <string name="mic_level">Livello</string>
+    <string name="mic_clipping">Distorsione!</string>
+    <string name="mic_listen">Avvia</string>
+    <string name="mic_stop">Ferma</string>
+    <string name="mic_record_play">Registra 5 s e riascolta</string>
+    <string name="mic_recording">Registrazione… (ferma)</string>
+    <string name="mic_playing">Riproduzione… (ferma)</string>
+    <string name="mic_gain">Guadagno: %1$d dB</string>
+    <string name="mic_limiter">Limitatore automatico (evita la distorsione)</string>
+    <string name="mic_noise_suppression">Elimina rumori di fondo</string>
+    <string name="mic_noise_unavailable">La riduzione del rumore non è disponibile su questo dispositivo.</string>
+    <string name="notification_channel_incoming">Chiamate in arrivo</string>
+    <string name="notification_channel_ongoing">Chiamate in corso</string>
+    <string name="favorite_add">Aggiungi ai preferiti</string>
+    <string name="favorite_remove">Togli dai preferiti</string>
+    <string name="favorites_edit">Modifica preferiti</string>
+    <string name="favorites_done">Fine</string>
+    <string name="favorites_edit_hint">Trascina per riordinare (nella griglia tieni premuto prima di trascinare), tocca × per togliere.</string>
+    <string name="favorites_drag">Trascina per riordinare</string>
+    <string name="favorites_empty_hint">Ancora nessun preferito.\nIn Contatti tieni premuto un contatto e tocca “Aggiungi ai preferiti”.</string>
+    <string name="favorites_import">Importa %1$d contatti con la stella</string>
+    <string name="recents_permission_text">Consenti l\'accesso al registro chiamate per vederlo qui</string>
+    <string name="recents_all">Tutte</string>
+    <string name="recents_missed">Perse</string>
+    <string name="recents_incoming">In arrivo</string>
+    <string name="recents_outgoing">In uscita</string>
+    <string name="recents_none">Nessuna chiamata</string>
+    <string name="recents_today">Oggi</string>
+    <string name="recents_yesterday">Ieri</string>
+</resources>

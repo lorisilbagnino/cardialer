@@ -24,16 +24,20 @@ import com.cardialer.app.ui.scale.ScaledUi
 import com.cardialer.app.ui.theme.CarDialerTheme
 import com.cardialer.app.ui.theme.isDarkTheme
 import dagger.hilt.android.AndroidEntryPoint
+import com.cardialer.app.update.AppUpdater
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
 
     private val viewModel: MainViewModel by viewModels()
+    @Inject lateinit var updater: AppUpdater
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         handleDialIntent(intent)
+        updater.checkIfDue()
         setContent {
             RequestStartupPermissions()
 

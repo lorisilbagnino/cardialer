@@ -2,6 +2,7 @@ package com.cardialer.app.ui.settings
 
 import androidx.annotation.StringRes
 import androidx.activity.compose.BackHandler
+import com.cardialer.app.update.UpdatesCard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -84,6 +85,7 @@ fun SettingsScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            item { UpdatesCard() }
             item { SectionTitle(R.string.settings_calls) }
             item {
                 SettingCard {

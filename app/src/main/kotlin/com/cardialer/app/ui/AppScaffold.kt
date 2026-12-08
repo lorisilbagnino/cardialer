@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.platform.LocalContext
 import android.content.Intent
 import com.cardialer.app.voice.VoiceDialActivity
+import com.cardialer.app.update.UpdateBanner
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
@@ -88,13 +89,16 @@ fun AppScaffold(settings: AppSettings, viewModel: MainViewModel) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
     BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
         val content = @Composable { modifier: Modifier ->
-            Box(modifier) {
+            Column(modifier) {
+                UpdateBanner()
+                Box(Modifier.weight(1f).fillMaxWidth()) {
                 when (current) {
                     Destination.FAVORITES -> FavoritesScreen()
                     Destination.RECENTS -> RecentsScreen()
                     Destination.CONTACTS -> ContactsScreen()
                     Destination.KEYPAD -> KeypadScreen(initialNumber = keypadInitial)
                     Destination.SETTINGS -> SettingsScreen(settings, viewModel)
+                }
                 }
             }
         }

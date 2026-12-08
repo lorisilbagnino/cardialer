@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -16,6 +18,16 @@ android {
         targetSdk = 35
         versionCode = 2
         versionName = "0.2.0"
+
+        // Aggiornamenti in-app dalle release GitHub. Il token (sola lettura, solo questo
+        // repository) si mette in local.properties, che non va su git:
+        //   cardialer.updateToken=github_pat_…
+        val local = Properties().apply {
+            rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+        }
+        val repo = providers.gradleProperty("cardialer.updateRepo").getOrElse("")
+        buildConfigField("String", "UPDATE_REPO", "\"$repo\"")
+        buildConfigField("String", "UPDATE_TOKEN", "\"${local.getProperty("cardialer.updateToken", "")}\"")
     }
 
     buildTypes {
@@ -28,7 +40,10 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
 }
 
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }

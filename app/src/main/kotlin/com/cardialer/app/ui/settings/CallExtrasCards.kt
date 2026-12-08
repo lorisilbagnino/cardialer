@@ -1,0 +1,69 @@
+package com.cardialer.app.ui.settings
+
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.cardialer.app.MainViewModel
+import com.cardialer.app.R
+import com.cardialer.core.model.AppSettings
+
+@Composable
+fun CallOverlayCard(settings: AppSettings, viewModel: MainViewModel) {
+    val context = LocalContext.current
+    var tick by remember { mutableIntStateOf(0) }
+    LifecycleResumeEffect(Unit) {
+        tick++
+        onPauseOrDispose { }
+    }
+    val allowed = remember(tick) { Settings.canDrawOverlays(context) }
+    SettingCard {
+        Text(stringResource(R.string.overlay_title), style = MaterialTheme.typography.titleLarge)
+        SwitchRow(R.string.overlay_enabled, settings.callOverlay) { viewModel.setCallOverlay(it) }
+        Text(
+            stringResource(R.string.overlay_desc),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (settings.callOverlay && !allowed) {
+            Text(stringResource(R.string.overlay_permission_missing), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+            Button(
+                onClick = {
+                    runCatching {
+                        context.startActivity(
+                            Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}")),
+                        )
+                    }
+                },
+                modifier = Modifier.heightIn(min = 56.dp),
+            ) { Text(stringResource(R.string.overlay_permission_grant), style = MaterialTheme.typography.titleMedium) }
+        }
+    }
+}
+
+@Composable
+fun VoiceDialCard(settings: AppSettings, viewModel: MainViewModel) {
+    SettingCard {
+        Text(stringResource(R.string.voice_dial), style = MaterialTheme.typography.titleLarge)
+        SwitchRow(R.string.voice_setting_speech, settings.voiceDialSpeech) { viewModel.setVoiceDialSpeech(it) }
+        SwitchRow(R.string.voice_setting_auto_call, settings.voiceDialAutoCall) { viewModel.setVoiceDialAutoCall(it) }
+        Text(
+            stringResource(R.string.voice_setting_desc),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}

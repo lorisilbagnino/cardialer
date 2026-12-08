@@ -24,8 +24,8 @@ import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Aggiornamento ricevuto dal modulo Bluetooth FYT. */
-data class FytUpdate(val code: Int, val ints: IntArray?, val floats: FloatArray?, val strings: Array<String?>?) {
+/** Aggiornamento ricevuto da un modulo FYT ([FytProtocol.MODULE_BT], MAIN, SOUND…). */
+data class FytUpdate(val module: Int, val code: Int, val ints: IntArray?, val floats: FloatArray?, val strings: Array<String?>?) {
     fun int(i: Int = 0): Int? = ints?.getOrNull(i)
     fun string(i: Int = 0): String? = strings?.getOrNull(i)
 }
@@ -41,7 +41,7 @@ class FytToolkit @Inject constructor(
 ) {
     private val handler = Handler(Looper.getMainLooper())
     private var bound = false
-    private var btModule: IBinder? = null
+    private val modules = mutableMapOf<Int, IBinder>()
 
     private val _connected = MutableStateFlow(false)
     val connected: StateFlow<Boolean> = _connected.asStateFlow()
@@ -49,9 +49,9 @@ class FytToolkit @Inject constructor(
     private val _updates = MutableSharedFlow<FytUpdate>(replay = 0, extraBufferCapacity = 256)
     val updates: SharedFlow<FytUpdate> = _updates.asSharedFlow()
 
-    /** Ultimo valore di ogni codice: chi si collega dopo vede subito lo stato. */
-    private val _latest = MutableStateFlow<Map<Int, FytUpdate>>(emptyMap())
-    val latest: StateFlow<Map<Int, FytUpdate>> = _latest.asStateFlow()
+    /** Ultimo valore di ogni (modulo, codice): chi si collega dopo vede subito lo stato. */
+    private val _latest = MutableStateFlow<Map<Pair<Int, Int>, FytUpdate>>(emptyMap())
+    val latest: StateFlow<Map<Pair<Int, Int>, FytUpdate>> = _latest.asStateFlow()
 
     private val _log = MutableStateFlow<List<String>>(emptyList())
     /** Diagnostica: ultimi comandi inviati e aggiornamenti ricevuti. */
@@ -65,7 +65,8 @@ class FytToolkit @Inject constructor(
     private fun serviceIntent() = Intent(FytProtocol.TOOLKIT_ACTION)
         .setComponent(ComponentName(FytProtocol.TOOLKIT_PACKAGE, FytProtocol.TOOLKIT_SERVICE))
 
-    private inner class Callback : Binder(), IInterface {
+    /** Un callback per modulo: l'aggiornamento non dice da quale modulo arriva. */
+    private inner class Callback(private val module: Int) : Binder(), IInterface {
         init {
             attachInterface(this, FytProtocol.DESCRIPTOR_CALLBACK)
         }
@@ -75,32 +76,33 @@ class FytToolkit @Inject constructor(
         override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
             if (code != FytProtocol.TX_CALLBACK_UPDATE) return super.onTransact(code, data, reply, flags)
             data.enforceInterface(FytProtocol.DESCRIPTOR_CALLBACK)
-            val update = FytUpdate(data.readInt(), data.createIntArray(), data.createFloatArray(), data.createStringArray())
-            _latest.value = _latest.value + (update.code to update)
-            log("← u${update.code} ${update.ints?.contentToString()} ${update.strings?.contentToString()}")
+            val update = FytUpdate(module, data.readInt(), data.createIntArray(), data.createFloatArray(), data.createStringArray())
+            _latest.value = _latest.value + ((module to update.code) to update)
+            log("← ${moduleName(module)} u${update.code} ${update.ints?.contentToString()} ${update.strings?.contentToString()}")
             _updates.tryEmit(update)
             return true
         }
     }
 
-    private val callback = Callback()
+    private val callbacks = mutableMapOf<Int, Callback>()
 
     private val connection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName, service: IBinder) {
             log("connesso a ${name.flattenToShortString()}")
-            val module = runCatching { getRemoteModule(service, FytProtocol.MODULE_BT) }
-                .onFailure { log("getRemoteModule fallito: $it") }
-                .getOrNull()
-            btModule = module
-            if (module != null) {
-                FytProtocol.REGISTERED_UPDATES.forEach { register(module, it) }
-                _connected.value = true
+            FytProtocol.REGISTERED_UPDATES.forEach { (id, codes) ->
+                val module = runCatching { getRemoteModule(service, id) }
+                    .onFailure { log("getRemoteModule($id) fallito: $it") }
+                    .getOrNull() ?: return@forEach
+                modules[id] = module
+                val callback = callbacks.getOrPut(id) { Callback(id) }
+                codes.forEach { register(module, callback, it) }
             }
+            _connected.value = FytProtocol.MODULE_BT in modules
         }
 
         override fun onServiceDisconnected(name: ComponentName) {
             log("disconnesso")
-            btModule = null
+            modules.clear()
             _connected.value = false
             bound = false
             handler.postDelayed({ connect() }, RECONNECT_DELAY_MS)
@@ -116,9 +118,13 @@ class FytToolkit @Inject constructor(
     }
 
     /** Invia un comando al modulo Bluetooth. */
-    fun cmd(code: Int, ints: IntArray? = null, strings: Array<String?>? = null): Boolean {
-        val module = btModule ?: return false.also { log("→ cmd $code ignorato: non connesso") }
-        log("→ cmd $code ${ints?.contentToString()} ${strings?.contentToString()}")
+    fun cmd(code: Int, ints: IntArray? = null, strings: Array<String?>? = null): Boolean =
+        cmd(FytProtocol.MODULE_BT, code, ints, strings)
+
+    /** Invia un comando a un modulo. */
+    fun cmd(moduleId: Int, code: Int, ints: IntArray?, strings: Array<String?>?): Boolean {
+        val module = modules[moduleId] ?: return false.also { log("→ ${moduleName(moduleId)} cmd $code ignorato: non connesso") }
+        log("→ ${moduleName(moduleId)} cmd $code ${ints?.contentToString()} ${strings?.contentToString()}")
         return transact(module, FytProtocol.DESCRIPTOR_MODULE, FytProtocol.TX_MODULE_CMD, oneway = true) {
             writeInt(code)
             writeIntArray(ints)
@@ -127,7 +133,7 @@ class FytToolkit @Inject constructor(
         }
     }
 
-    private fun register(module: IBinder, code: Int) {
+    private fun register(module: IBinder, callback: Callback, code: Int) {
         transact(module, FytProtocol.DESCRIPTOR_MODULE, FytProtocol.TX_MODULE_REGISTER, oneway = true) {
             writeStrongBinder(callback)
             writeInt(code)
@@ -162,6 +168,13 @@ class FytToolkit @Inject constructor(
         } finally {
             data.recycle()
         }
+    }
+
+    private fun moduleName(id: Int) = when (id) {
+        FytProtocol.MODULE_MAIN -> "main"
+        FytProtocol.MODULE_BT -> "bt"
+        FytProtocol.MODULE_SOUND -> "sound"
+        else -> "m$id"
     }
 
     private val timeFormat = SimpleDateFormat("HH:mm:ss.SSS", Locale.ROOT)

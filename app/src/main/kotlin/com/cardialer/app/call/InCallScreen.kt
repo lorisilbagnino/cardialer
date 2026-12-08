@@ -152,7 +152,7 @@ private fun CallInfo(state: CallState.Active?, contact: Contact?, ended: Boolean
 }
 
 @Composable
-private fun statusText(state: CallState.Active): String {
+internal fun statusText(state: CallState.Active): String {
     val connectedAt = state.connectedAtMillis
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(connectedAt) {

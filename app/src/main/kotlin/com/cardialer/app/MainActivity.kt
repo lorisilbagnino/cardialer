@@ -40,7 +40,8 @@ class MainActivity : AppCompatActivity() {
             val settings by viewModel.settings.collectAsStateWithLifecycle()
             val current = settings ?: return@setContent
 
-            val dark = isDarkTheme(current.themeMode)
+            val headlights by viewModel.headlightsOn.collectAsStateWithLifecycle()
+            val dark = isDarkTheme(current.themeMode, headlights)
             LaunchedEffect(dark) {
                 val style = if (dark) SystemBarStyle.dark(Color.TRANSPARENT)
                 else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)

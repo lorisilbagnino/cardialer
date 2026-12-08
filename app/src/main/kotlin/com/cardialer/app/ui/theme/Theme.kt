@@ -80,11 +80,13 @@ private val CarTypography = Typography().run {
     )
 }
 
+/** @param headlightsOn stato dei fari dall'autoradio, `null` se non disponibile. */
 @Composable
-fun isDarkTheme(mode: ThemeMode): Boolean = when (mode) {
+fun isDarkTheme(mode: ThemeMode, headlightsOn: Boolean?): Boolean = when (mode) {
     ThemeMode.AUTO -> isSystemInDarkTheme()
     ThemeMode.LIGHT -> false
     ThemeMode.DARK -> true
+    ThemeMode.HEADLIGHTS -> headlightsOn ?: isSystemInDarkTheme()
 }
 
 /** Testo leggibile (bianco o quasi nero) sopra [background]. */

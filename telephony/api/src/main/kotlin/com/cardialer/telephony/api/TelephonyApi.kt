@@ -78,3 +78,9 @@ interface AudioControl {
 
     enum class Capability { MIC_GAIN, LIMITER, NOISE_SUPPRESSION }
 }
+
+/** Segnali dell'auto letti dall'autoradio, quando disponibili. */
+interface VehicleSignals {
+    /** `true` fari accesi, `false` spenti, `null` se l'autoradio non lo comunica. */
+    val headlightsOn: StateFlow<Boolean?>
+}

@@ -23,6 +23,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Contacts
 import androidx.compose.material.icons.filled.Dialpad
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.platform.LocalContext
+import android.content.Intent
+import com.cardialer.app.voice.VoiceDialActivity
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
@@ -105,6 +110,7 @@ fun AppScaffold(settings: AppSettings, viewModel: MainViewModel) {
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Destination.entries.forEach { dest ->
+                        if (dest == Destination.SETTINGS) VoiceNavItem(Modifier.fillMaxWidth().weight(1f))
                         NavItem(dest, dest == current, { current = dest }, Modifier.fillMaxWidth().weight(1f))
                     }
                 }
@@ -122,12 +128,41 @@ fun AppScaffold(settings: AppSettings, viewModel: MainViewModel) {
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Destination.entries.forEach { dest ->
+                        if (dest == Destination.SETTINGS) VoiceNavItem(Modifier.fillMaxHeight().weight(1f))
                         NavItem(dest, dest == current, { current = dest }, Modifier.fillMaxHeight().weight(1f))
                     }
                 }
             }
         }
     }
+    }
+}
+
+/** Pulsante della chiamata vocale, evidenziato col colore d'accento. */
+@Composable
+private fun VoiceNavItem(modifier: Modifier) {
+    val context = LocalContext.current
+    val colors = MaterialTheme.colorScheme
+    Column(
+        modifier
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(role = Role.Button) {
+                context.startActivity(Intent(context, VoiceDialActivity::class.java))
+            }
+            .padding(4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Box(Modifier.size(52.dp).clip(CircleShape).background(colors.primary), contentAlignment = Alignment.Center) {
+            Icon(Icons.Filled.Mic, contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(32.dp))
+        }
+        Text(
+            stringResource(R.string.voice_dial_short),
+            color = colors.onSurfaceVariant,
+            style = MaterialTheme.typography.labelMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

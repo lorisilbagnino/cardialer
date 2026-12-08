@@ -15,6 +15,16 @@ Gli aggiornamenti vanno firmati con la stessa chiave: se cambia, disinstalla la 
 
 In *Impostazioni › Canali di chiamata rilevati* deve comparire "Telefono Bluetooth (modulo FYT/ATOTO)". Poi apri *Diagnostica FYT*, fai e ricevi una chiamata, tocca "Scarica rubrica" e copia il registro: serve a tarare il protocollo (`telephony/fyt/.../FytProtocol.kt`), ricavato in parte da log pubblici.
 
+## Schermate
+
+| | | |
+|---|---|---|
+| ![Preferiti](docs/screenshots/01-preferiti-griglia.png) | ![Recenti](docs/screenshots/04-recenti.png) | ![Contatti](docs/screenshots/06-contatti.png) |
+| ![Tastierino](docs/screenshots/10-tastierino-suggerimenti.png) | ![Chiamata](docs/screenshots/20-chiamata-in-corso.png) | ![In arrivo](docs/screenshots/24-chiamata-in-arrivo.png) |
+| ![Finestra flottante](docs/screenshots/26-finestra-flottante.png) | ![Chiamata vocale](docs/screenshots/30-chiamata-vocale-conferma.png) | ![Tema chiaro](docs/screenshots/32-preferiti-tema-chiaro.png) |
+
+Tutte le schermate sono in [`docs/screenshots`](docs/screenshots).
+
 ## Struttura
 
 | Modulo | Contenuto |

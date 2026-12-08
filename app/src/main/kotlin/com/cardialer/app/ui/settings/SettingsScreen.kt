@@ -5,6 +5,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -105,6 +106,8 @@ fun SettingsScreen(
             }
 
             item { NumberFormatCard(settings, viewModel) }
+            item { CallOverlayCard(settings, viewModel) }
+            item { VoiceDialCard(settings, viewModel) }
             item { DefaultDialerCard(deviceStatus) }
             item { CallChannelsCard(deviceStatus) { page = SettingsPage.FYT_LOG } }
             item { CallAudioCard(deviceStatus.audio) { page = SettingsPage.MIC_TEST } }
@@ -134,10 +137,25 @@ fun SettingsScreen(
                             ThemeMode.AUTO to R.string.theme_auto,
                             ThemeMode.LIGHT to R.string.theme_light,
                             ThemeMode.DARK to R.string.theme_dark,
+                            ThemeMode.HEADLIGHTS to R.string.theme_headlights,
                         ),
                         settings.themeMode,
                         viewModel::setThemeMode,
                     )
+                    if (settings.themeMode == ThemeMode.HEADLIGHTS) {
+                        val headlights by viewModel.headlightsOn.collectAsStateWithLifecycle()
+                        Text(
+                            stringResource(
+                                when (headlights) {
+                                    true -> R.string.theme_headlights_on
+                                    false -> R.string.theme_headlights_off
+                                    null -> R.string.theme_headlights_unknown
+                                },
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
             item { AccentColorCard(settings.accentColor, viewModel::setAccentColor) }

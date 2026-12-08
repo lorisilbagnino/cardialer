@@ -3,6 +3,7 @@ package com.cardialer.core.data
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
@@ -45,6 +46,9 @@ class SettingsRepository @Inject constructor(
                 ?.mapNotNull { name -> DataSource.entries.firstOrNull { it.name == name } }
                 ?.toSet()
                 ?: defaults.contactSources,
+            callOverlay = p[CALL_OVERLAY] ?: defaults.callOverlay,
+            voiceDialSpeech = p[VOICE_SPEECH] ?: defaults.voiceDialSpeech,
+            voiceDialAutoCall = p[VOICE_AUTO_CALL] ?: defaults.voiceDialAutoCall,
         )
     }
 
@@ -71,6 +75,10 @@ class SettingsRepository @Inject constructor(
     suspend fun setFavoritesLayout(layout: FavoritesLayout) =
         edit { it[FAVORITES_LAYOUT] = layout.name }
 
+    suspend fun setCallOverlay(enabled: Boolean) = edit { it[CALL_OVERLAY] = enabled }
+    suspend fun setVoiceDialSpeech(enabled: Boolean) = edit { it[VOICE_SPEECH] = enabled }
+    suspend fun setVoiceDialAutoCall(enabled: Boolean) = edit { it[VOICE_AUTO_CALL] = enabled }
+
     suspend fun setContactSourceEnabled(source: DataSource, enabled: Boolean) = edit { p ->
         val current = p[CONTACT_SOURCES] ?: AppSettings().contactSources.map { it.name }.toSet()
         p[CONTACT_SOURCES] = if (enabled) current + source.name else current - source.name
@@ -93,5 +101,8 @@ class SettingsRepository @Inject constructor(
         val ACCENT_COLOR = longPreferencesKey("accent_color")
         val FAVORITES_LAYOUT = stringPreferencesKey("favorites_layout")
         val CONTACT_SOURCES = stringSetPreferencesKey("contact_sources")
+        val CALL_OVERLAY = booleanPreferencesKey("call_overlay")
+        val VOICE_SPEECH = booleanPreferencesKey("voice_speech")
+        val VOICE_AUTO_CALL = booleanPreferencesKey("voice_auto_call")
     }
 }

@@ -143,12 +143,15 @@ private fun NumberDisplay(number: String, onDelete: () -> Unit, onClear: () -> U
     ) {
         Text(
             text = number.ifEmpty { stringResource(R.string.keypad_hint) },
-            style = if (number.length > 13) MaterialTheme.typography.headlineMedium
-            else MaterialTheme.typography.displaySmall,
+            style = when {
+                number.isEmpty() -> MaterialTheme.typography.headlineSmall
+                number.length > 13 -> MaterialTheme.typography.headlineMedium
+                else -> MaterialTheme.typography.displaySmall
+            },
             color = if (number.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant
             else MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
-            maxLines = 1,
+            maxLines = if (number.isEmpty()) 2 else 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )

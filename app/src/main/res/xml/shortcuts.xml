@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Scorciatoie dell'icona (pressione prolungata nel launcher). -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_voice_launcher"
+        android:shortcutId="voice_dial"
+        android:shortcutLongLabel="@string/voice_dial"
+        android:shortcutShortLabel="@string/voice_dial_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.cardialer.app.voice.VoiceDialActivity"
+            android:targetPackage="com.cardialer.app" />
+    </shortcut>
+</shortcuts>

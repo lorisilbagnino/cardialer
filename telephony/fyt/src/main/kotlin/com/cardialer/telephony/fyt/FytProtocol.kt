@@ -6,6 +6,8 @@ package com.cardialer.telephony.fyt
  * - github.com/Pacjonek/fyt-dialer (Apache 2.0): servizio, modulo e comandi di chiamata;
  * - log diagnostici pubblicati in github.com/Nixouuu/CarLauncherFYT (issue #1–#4).
  *
+ * - github.com/chrisuthe/7870-Projects (Apache 2.0): id dei moduli, MAIN e SOUND.
+ *
  * I codici marcati "DA VERIFICARE" sono dedotti dai log e vanno controllati sull'autoradio
  * con la pagina Impostazioni › Diagnostica FYT, che registra tutti gli aggiornamenti ricevuti.
  */
@@ -26,7 +28,10 @@ object FytProtocol {
     const val TX_MODULE_UNREGISTER = 4
     const val TX_CALLBACK_UPDATE = 1
 
+    // Moduli (FinalMainServer). I codici sono unici solo dentro un modulo.
+    const val MODULE_MAIN = 0
     const val MODULE_BT = 2
+    const val MODULE_SOUND = 4
 
     // Comandi (confermati da fyt-dialer)
     const val C_DIAL = 7
@@ -48,8 +53,26 @@ object FytProtocol {
     /** Stato del download della rubrica: 2 = in corso, 0 = finito. DA VERIFICARE. */
     const val U_PHONEBOOK_STATUS = 29
 
-    /** Codici aggiornamento registrati: tutti quelli plausibili, per la diagnostica. */
-    val REGISTERED_UPDATES = 0..40
+    /** Codici aggiornamento registrati per modulo: tutti quelli plausibili del BT, per la diagnostica. */
+    val REGISTERED_UPDATES: Map<Int, List<Int>> = mapOf(
+        MODULE_BT to (0..40).toList(),
+        MODULE_MAIN to listOf(2, 3, 4, 12, 31, 32, 33, 42, 50),
+        // U_SPECTRUM (0) escluso: aggiorna 10 volte al secondo.
+        MODULE_SOUND to listOf(2, 3),
+    )
+
+    // MAIN
+    /** Luci di posizione/fari (filo ILL o CAN): cambia quando si accendono i fari. 0 = spenti. */
+    const val U_MAIN_LAMPLET = 4
+
+    // SOUND
+    /** Volume corrente (quello della chiamata durante una chiamata). DA VERIFICARE il massimo. */
+    const val U_SOUND_VOL = 2
+    const val C_SOUND_VOL = 0
+    const val VOL_UP = -1
+    const val VOL_DOWN = -2
+    /** Massimo presunto del volume MCU FYT. DA VERIFICARE. */
+    const val SOUND_VOL_MAX = 40
 
     enum class PhoneState { DISCONNECTED, CONNECTING, IDLE, DIALING, RINGING, ACTIVE }
 

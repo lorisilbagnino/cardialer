@@ -10,6 +10,7 @@ import com.cardialer.core.data.SettingsRepository
 import com.cardialer.core.model.AppSettings
 import com.cardialer.core.model.Contact
 import com.cardialer.telephony.api.AudioControl
+import com.cardialer.telephony.api.VehicleSignals
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -26,7 +27,9 @@ class InCallViewModel @Inject constructor(
     contacts: ContactsRepository,
     settingsRepository: SettingsRepository,
     val audio: AudioControl,
+    vehicle: VehicleSignals,
 ) : ViewModel() {
+    val headlightsOn: StateFlow<Boolean?> = vehicle.headlightsOn
     val settings: StateFlow<AppSettings?> = settingsRepository.settings.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     val ui: StateFlow<InCallUi> = combine(controller.current, contacts.contacts) { call, all ->

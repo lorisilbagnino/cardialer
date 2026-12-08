@@ -1,7 +1,6 @@
 package com.cardialer.telephony.aosp
 
 import android.content.Context
-import com.cardialer.telephony.api.AudioControl
 import com.cardialer.telephony.api.CallBackend
 import com.cardialer.telephony.api.CallLogSource
 import com.cardialer.telephony.api.ContactSource
@@ -22,9 +21,6 @@ interface AospBindings {
 
     @Binds @IntoSet
     fun callLogSource(impl: AospCallLogSource): CallLogSource
-
-    @Binds
-    fun audioControl(impl: AospAudioControl): AudioControl
 }
 
 @Module

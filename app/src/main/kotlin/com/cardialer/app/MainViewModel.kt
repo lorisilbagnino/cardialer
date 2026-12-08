@@ -9,6 +9,7 @@ import com.cardialer.core.model.DataSource
 import com.cardialer.core.model.FavoritesLayout
 import com.cardialer.core.model.NumberFormatMode
 import com.cardialer.core.model.ThemeMode
+import com.cardialer.telephony.api.VehicleSignals
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -21,7 +22,10 @@ import javax.inject.Inject
 @HiltViewModel
 class MainViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
+    vehicle: VehicleSignals,
 ) : ViewModel() {
+    val headlightsOn: StateFlow<Boolean?> = vehicle.headlightsOn
+
 
     /** `null` finché le impostazioni non sono state lette (evita lo sfarfallio di tema e scala). */
     val settings: StateFlow<AppSettings?> =
@@ -47,6 +51,9 @@ class MainViewModel @Inject constructor(
     fun setThemeMode(mode: ThemeMode) = update { setThemeMode(mode) }
     fun setAccentColor(argb: Long) = update { setAccentColor(argb) }
     fun setFavoritesLayout(layout: FavoritesLayout) = update { setFavoritesLayout(layout) }
+    fun setCallOverlay(enabled: Boolean) = update { setCallOverlay(enabled) }
+    fun setVoiceDialSpeech(enabled: Boolean) = update { setVoiceDialSpeech(enabled) }
+    fun setVoiceDialAutoCall(enabled: Boolean) = update { setVoiceDialAutoCall(enabled) }
     fun setContactSourceEnabled(source: DataSource, enabled: Boolean) =
         update { setContactSourceEnabled(source, enabled) }
 

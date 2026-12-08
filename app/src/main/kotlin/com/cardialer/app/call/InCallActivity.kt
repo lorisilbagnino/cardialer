@@ -17,11 +17,27 @@ import com.cardialer.app.ui.theme.CarDialerTheme
 import com.cardialer.app.ui.theme.isDarkTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+
+/** Se la schermata della chiamata è in primo piano: in quel caso la finestra flottante si nasconde. */
+object InCallVisibility {
+    val visible = MutableStateFlow(false)
+}
 
 /** Schermata della chiamata in corso, anche sopra la schermata di blocco. */
 @AndroidEntryPoint
 class InCallActivity : AppCompatActivity() {
     private val viewModel: InCallViewModel by viewModels()
+
+    override fun onResume() {
+        super.onResume()
+        InCallVisibility.visible.value = true
+    }
+
+    override fun onPause() {
+        InCallVisibility.visible.value = false
+        super.onPause()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,7 +64,8 @@ class InCallActivity : AppCompatActivity() {
                 }
             }
 
-            val dark = isDarkTheme(current.themeMode)
+            val headlights by viewModel.headlightsOn.collectAsStateWithLifecycle()
+            val dark = isDarkTheme(current.themeMode, headlights)
             LaunchedEffect(dark) {
                 val style = if (dark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
                 else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)

@@ -3,7 +3,14 @@ package com.cardialer.core.model
 /** Come vengono fatte le chiamate e da dove arrivano rubrica e registro. */
 enum class CallMode { AUTO, BLUETOOTH, STANDALONE_SIM }
 
-enum class ThemeMode { AUTO, LIGHT, DARK }
+enum class ThemeMode {
+    /** Segue il tema di sistema. */
+    AUTO,
+    LIGHT,
+    DARK,
+    /** Scuro con i fari accesi, chiaro con i fari spenti (se l'autoradio lo comunica). */
+    HEADLIGHTS,
+}
 
 enum class FavoritesLayout { LIST, GRID }
 
@@ -20,6 +27,11 @@ data class AppSettings(
     val accentColor: Long = DEFAULT_ACCENT,
     val favoritesLayout: FavoritesLayout = FavoritesLayout.GRID,
     val contactSources: Set<DataSource> = setOf(DataSource.BLUETOOTH_PHONE, DataSource.DEVICE),
+    /** Finestra flottante della chiamata sopra le altre app. */
+    val callOverlay: Boolean = true,
+    /** Chiamata vocale: conferma a voce e chiamata automatica dopo il conto alla rovescia. */
+    val voiceDialSpeech: Boolean = true,
+    val voiceDialAutoCall: Boolean = true,
 ) {
     companion object {
         const val DEFAULT_ACCENT = 0xFF66BB6A

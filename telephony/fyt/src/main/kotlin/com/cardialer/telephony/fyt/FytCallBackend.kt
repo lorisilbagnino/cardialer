@@ -52,6 +52,7 @@ class FytCallBackend @Inject constructor(
     init {
         scope.launch {
             toolkit.updates.collect { u ->
+                if (u.module != FytProtocol.MODULE_BT) return@collect
                 when (u.code) {
                     FytProtocol.U_PHONE_STATE -> u.int()?.let { onPhoneState(FytProtocol.phoneState(it)) }
                     FytProtocol.U_CALL_NUMBER -> {

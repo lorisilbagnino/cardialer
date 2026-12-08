@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cardialer.core.data.CallLogRepository
 import com.cardialer.core.data.ContactsRepository
+import com.cardialer.core.data.SettingsRepository
+import kotlinx.coroutines.launch
 import com.cardialer.core.model.CallDirection
 import com.cardialer.core.model.CallLogEntry
 import com.cardialer.core.model.Contact
@@ -43,7 +45,13 @@ data class RecentsUi(val loading: Boolean = true, val rows: List<RecentsRow> = e
 class RecentsViewModel @Inject constructor(
     private val callLog: CallLogRepository,
     contacts: ContactsRepository,
+    private val settings: SettingsRepository,
 ) : ViewModel() {
+    /** Azzera il contatore delle perse. */
+    fun markSeen() {
+        viewModelScope.launch { settings.markRecentsSeen() }
+    }
+
     private val _filter = MutableStateFlow(RecentsFilter.ALL)
     val filter: StateFlow<RecentsFilter> = _filter.asStateFlow()
 

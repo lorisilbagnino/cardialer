@@ -10,6 +10,9 @@ import com.cardialer.core.model.FavoritesLayout
 import com.cardialer.core.model.NumberFormatMode
 import com.cardialer.core.model.ThemeMode
 import com.cardialer.telephony.api.VehicleSignals
+import com.cardialer.core.data.CallLogRepository
+import com.cardialer.core.model.CallDirection
+import kotlinx.coroutines.flow.combine
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -23,7 +26,13 @@ import javax.inject.Inject
 class MainViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     vehicle: VehicleSignals,
+    callLog: CallLogRepository,
 ) : ViewModel() {
+    /** Chiamate perse dopo l'ultima apertura del registro. */
+    val missedCount: StateFlow<Int> = combine(callLog.entries, settingsRepository.settings) { entries, s ->
+        entries.count { it.direction == CallDirection.MISSED && it.timestampMillis > s.recentsSeenMillis }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+
     val headlightsOn: StateFlow<Boolean?> = vehicle.headlightsOn
 
 
@@ -37,6 +46,14 @@ class MainViewModel @Inject constructor(
 
     fun onDialRequest(number: String) {
         _dialRequest.value = number
+    }
+
+    private val _openRecents = MutableStateFlow(0)
+    /** Il tasto chiamata (CALL_BUTTON) apre il registro chiamate. */
+    val openRecents: StateFlow<Int> = _openRecents.asStateFlow()
+
+    fun onOpenRecents() {
+        _openRecents.value++
     }
 
     fun consumeDialRequest() {
@@ -54,6 +71,9 @@ class MainViewModel @Inject constructor(
     fun setCallOverlay(enabled: Boolean) = update { setCallOverlay(enabled) }
     fun setVoiceDialSpeech(enabled: Boolean) = update { setVoiceDialSpeech(enabled) }
     fun setVoiceDialAutoCall(enabled: Boolean) = update { setVoiceDialAutoCall(enabled) }
+    fun setAnnounceCaller(enabled: Boolean) = update { setAnnounceCaller(enabled) }
+    fun setAutoAnswerSeconds(seconds: Int) = update { setAutoAnswerSeconds(seconds) }
+    fun setSteeringVoiceKey(enabled: Boolean) = update { setSteeringVoiceKey(enabled) }
     fun setContactSourceEnabled(source: DataSource, enabled: Boolean) =
         update { setContactSourceEnabled(source, enabled) }
 

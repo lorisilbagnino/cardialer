@@ -67,3 +67,24 @@ fun VoiceDialCard(settings: AppSettings, viewModel: MainViewModel) {
         )
     }
 }
+
+@Composable
+fun DrivingCard(settings: AppSettings, viewModel: MainViewModel) {
+    SettingCard {
+        Text(stringResource(R.string.driving_title), style = MaterialTheme.typography.titleLarge)
+        SwitchRow(R.string.driving_announce, settings.announceCaller) { viewModel.setAnnounceCaller(it) }
+        Text(stringResource(R.string.driving_auto_answer), style = MaterialTheme.typography.bodyLarge)
+        listOf(0, 5, 10, 15).forEach { seconds ->
+            RadioRow(
+                if (seconds == 0) stringResource(R.string.driving_auto_answer_off) else stringResource(R.string.driving_auto_answer_after, seconds),
+                selected = settings.autoAnswerSeconds == seconds,
+            ) { viewModel.setAutoAnswerSeconds(seconds) }
+        }
+        SwitchRow(R.string.driving_steering_voice, settings.steeringVoiceKey) { viewModel.setSteeringVoiceKey(it) }
+        Text(
+            stringResource(R.string.driving_keys_desc),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}

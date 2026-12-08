@@ -32,6 +32,14 @@ data class AppSettings(
     /** Chiamata vocale: conferma a voce e chiamata automatica dopo il conto alla rovescia. */
     val voiceDialSpeech: Boolean = true,
     val voiceDialAutoCall: Boolean = true,
+    /** Annuncia a voce chi sta chiamando. */
+    val announceCaller: Boolean = true,
+    /** Risposta automatica dopo questi secondi di squillo; 0 = disattivata. */
+    val autoAnswerSeconds: Int = 0,
+    /** Il tasto vocale del volante apre la chiamata vocale (autoradio FYT). */
+    val steeringVoiceKey: Boolean = true,
+    /** Ultima volta che si è aperto il registro: le perse successive fanno il contatore. */
+    val recentsSeenMillis: Long = 0,
 ) {
     companion object {
         const val DEFAULT_ACCENT = 0xFF66BB6A

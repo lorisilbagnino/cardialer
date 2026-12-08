@@ -65,6 +65,9 @@ object FytProtocol {
     /** Luci di posizione/fari (filo ILL o CAN): cambia quando si accendono i fari. 0 = spenti. */
     const val U_MAIN_LAMPLET = 4
 
+    /** Comando dell'assistente vocale (tasto vocale del volante). DA VERIFICARE il valore. */
+    const val U_MAIN_VA_CMD = 42
+
     // SOUND
     /** Volume corrente (quello della chiamata durante una chiamata). DA VERIFICARE il massimo. */
     const val U_SOUND_VOL = 2

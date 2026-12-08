@@ -25,6 +25,9 @@ import com.cardialer.app.ui.theme.CarDialerTheme
 import com.cardialer.app.ui.theme.isDarkTheme
 import dagger.hilt.android.AndroidEntryPoint
 import com.cardialer.app.update.AppUpdater
+import com.cardialer.app.call.CallKeys
+import com.cardialer.core.data.CallController
+import androidx.lifecycle.lifecycleScope
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -32,6 +35,7 @@ class MainActivity : AppCompatActivity() {
 
     private val viewModel: MainViewModel by viewModels()
     @Inject lateinit var updater: AppUpdater
+    @Inject lateinit var callController: CallController
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -60,12 +64,19 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent): Boolean =
+        CallKeys.handle(keyCode, this, callController, lifecycleScope, inCallScreen = false) || super.onKeyDown(keyCode, event)
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleDialIntent(intent)
     }
 
     private fun handleDialIntent(intent: Intent?) {
+        if (intent?.action == Intent.ACTION_CALL_BUTTON) {
+            viewModel.onOpenRecents()
+            return
+        }
         if (intent?.action != Intent.ACTION_DIAL && intent?.action != Intent.ACTION_VIEW) return
         val number = intent.data?.takeIf { it.scheme == "tel" }?.schemeSpecificPart
         viewModel.onDialRequest(number.orEmpty())

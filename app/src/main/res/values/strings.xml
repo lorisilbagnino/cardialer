@@ -214,4 +214,17 @@
     <string name="update_error_network">Cannot reach GitHub: check the connection.</string>
     <string name="update_error_install">Installation failed. If the app was signed with a different key, uninstall it first.</string>
     <string name="update_error_not_allowed">Allow CarDialer to install apps, then try again.</string>
+    <string name="announce_caller">Call from %1$s</string>
+    <string name="announce_number">Call from %1$s</string>
+    <string name="announce_private">Call from a private number</string>
+    <string name="driving_title">While driving</string>
+    <string name="driving_announce">Announce who is calling</string>
+    <string name="driving_auto_answer">Answer automatically</string>
+    <string name="driving_auto_answer_off">Off</string>
+    <string name="driving_auto_answer_after">After %1$d seconds</string>
+    <string name="driving_steering_voice">Steering wheel voice button opens Voice call (FYT/ATOTO units)</string>
+    <string name="driving_keys_desc">Steering wheel and keyboard keys: Call answers (or opens Voice call), End call declines or hangs up. On FYT/ATOTO units call keys are also handled by the head unit itself.</string>
+    <string name="widget_name">CarDialer favorites</string>
+    <string name="widget_description">Favorite contacts: one tap to call. Includes the voice call button.</string>
+    <string name="widget_empty">Add favorites in CarDialer</string>
 </resources>

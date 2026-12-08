@@ -43,6 +43,10 @@ class FytToolkit @Inject constructor(
     private var bound = false
     private val modules = mutableMapOf<Int, IBinder>()
 
+    /** Momento del collegamento: gli aggiornamenti dei primi istanti sono valori iniziali. */
+    @Volatile var connectedAtMillis: Long = 0
+        private set
+
     private val _connected = MutableStateFlow(false)
     val connected: StateFlow<Boolean> = _connected.asStateFlow()
 
@@ -89,6 +93,7 @@ class FytToolkit @Inject constructor(
     private val connection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName, service: IBinder) {
             log("connesso a ${name.flattenToShortString()}")
+            connectedAtMillis = System.currentTimeMillis()
             FytProtocol.REGISTERED_UPDATES.forEach { (id, codes) ->
                 val module = runCatching { getRemoteModule(service, id) }
                     .onFailure { log("getRemoteModule($id) fallito: $it") }

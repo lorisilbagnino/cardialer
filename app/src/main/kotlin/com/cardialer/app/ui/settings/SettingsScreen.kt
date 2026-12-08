@@ -110,6 +110,7 @@ fun SettingsScreen(
             item { NumberFormatCard(settings, viewModel) }
             item { CallOverlayCard(settings, viewModel) }
             item { VoiceDialCard(settings, viewModel) }
+            item { DrivingCard(settings, viewModel) }
             item { DefaultDialerCard(deviceStatus) }
             item { CallChannelsCard(deviceStatus) { page = SettingsPage.FYT_LOG } }
             item { CallAudioCard(deviceStatus.audio) { page = SettingsPage.MIC_TEST } }

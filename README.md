@@ -11,6 +11,15 @@ Dialer per autoradio Android 2DIN con sistema autonomo (ATOTO S8 e altre unità 
 
 Gli aggiornamenti vanno firmati con la stessa chiave: se cambia, disinstalla la versione precedente prima di installare la nuova.
 
+## Aggiornamenti dall'app
+
+*Impostazioni › Aggiornamenti* controlla l'ultima release di questo repository, scarica l'APK e lo installa (con conferma di Android). Il repository è privato, quindi serve un token GitHub **fine-grained**, solo per questo repository, con permesso *Contents: Read-only*:
+
+- incollalo nell'app (*Impostazioni › Aggiornamenti › Token GitHub*), oppure
+- mettilo in `local.properties` (non va su git) prima di compilare: `cardialer.updateToken=github_pat_…`
+
+Se Play Protect chiede di analizzare l'app: *More details › Install without scanning*.
+
 ## Primo controllo su autoradio FYT/ATOTO
 
 In *Impostazioni › Canali di chiamata rilevati* deve comparire "Telefono Bluetooth (modulo FYT/ATOTO)". Poi apri *Diagnostica FYT*, fai e ricevi una chiamata, tocca "Scarica rubrica" e copia il registro: serve a tarare il protocollo (`telephony/fyt/.../FytProtocol.kt`), ricavato in parte da log pubblici.
@@ -22,6 +31,7 @@ In *Impostazioni › Canali di chiamata rilevati* deve comparire "Telefono Bluet
 | ![Preferiti](docs/screenshots/01-preferiti-griglia.png) | ![Recenti](docs/screenshots/04-recenti.png) | ![Contatti](docs/screenshots/06-contatti.png) |
 | ![Tastierino](docs/screenshots/10-tastierino-suggerimenti.png) | ![Chiamata](docs/screenshots/20-chiamata-in-corso.png) | ![In arrivo](docs/screenshots/24-chiamata-in-arrivo.png) |
 | ![Finestra flottante](docs/screenshots/26-finestra-flottante.png) | ![Chiamata vocale](docs/screenshots/30-chiamata-vocale-conferma.png) | ![Tema chiaro](docs/screenshots/32-preferiti-tema-chiaro.png) |
+| ![Widget](docs/screenshots/33-widget-preferiti.png) | ![Aggiornamenti](docs/screenshots/34-impostazioni-aggiornamenti.png) | ![Alla guida](docs/screenshots/35-impostazioni-alla-guida.png) |
 
 Tutte le schermate sono in [`docs/screenshots`](docs/screenshots).
 

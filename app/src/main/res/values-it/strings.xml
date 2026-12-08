@@ -212,4 +212,17 @@
     <string name="update_error_network">GitHub non raggiungibile: controlla la connessione.</string>
     <string name="update_error_install">Installazione non riuscita. Se l\'app era firmata con un\'altra chiave, disinstallala prima.</string>
     <string name="update_error_not_allowed">Consenti a CarDialer di installare app, poi riprova.</string>
+    <string name="announce_caller">Chiamata da %1$s</string>
+    <string name="announce_number">Chiamata dal numero %1$s</string>
+    <string name="announce_private">Chiamata da un numero privato</string>
+    <string name="driving_title">Alla guida</string>
+    <string name="driving_announce">Annuncia chi sta chiamando</string>
+    <string name="driving_auto_answer">Risposta automatica</string>
+    <string name="driving_auto_answer_off">Disattivata</string>
+    <string name="driving_auto_answer_after">Dopo %1$d secondi</string>
+    <string name="driving_steering_voice">Il tasto vocale del volante apre la Chiamata vocale (autoradio FYT/ATOTO)</string>
+    <string name="driving_keys_desc">Tasti del volante e della tastiera: Chiama risponde (o apre la Chiamata vocale), Termina rifiuta o riaggancia. Sulle autoradio FYT/ATOTO i tasti di chiamata li gestisce anche l\'autoradio stessa.</string>
+    <string name="widget_name">Preferiti CarDialer</string>
+    <string name="widget_description">Contatti preferiti: un tocco per chiamare. Con il pulsante della chiamata vocale.</string>
+    <string name="widget_empty">Aggiungi i preferiti in CarDialer</string>
 </resources>

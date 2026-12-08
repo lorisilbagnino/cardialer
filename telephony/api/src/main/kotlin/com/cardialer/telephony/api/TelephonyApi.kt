@@ -83,4 +83,7 @@ interface AudioControl {
 interface VehicleSignals {
     /** `true` fari accesi, `false` spenti, `null` se l'autoradio non lo comunica. */
     val headlightsOn: StateFlow<Boolean?>
+
+    /** Pressioni del tasto vocale del volante, se l'autoradio le comunica. */
+    val voiceKeyPresses: Flow<Unit> get() = kotlinx.coroutines.flow.emptyFlow()
 }

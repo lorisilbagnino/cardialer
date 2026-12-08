@@ -16,6 +16,9 @@ import com.cardialer.app.ui.scale.ScaledUi
 import com.cardialer.app.ui.theme.CarDialerTheme
 import com.cardialer.app.ui.theme.isDarkTheme
 import dagger.hilt.android.AndroidEntryPoint
+import com.cardialer.core.data.CallController
+import androidx.lifecycle.lifecycleScope
+import javax.inject.Inject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -28,6 +31,10 @@ object InCallVisibility {
 @AndroidEntryPoint
 class InCallActivity : AppCompatActivity() {
     private val viewModel: InCallViewModel by viewModels()
+    @Inject lateinit var callController: CallController
+
+    override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent): Boolean =
+        CallKeys.handle(keyCode, this, callController, lifecycleScope, inCallScreen = true) || super.onKeyDown(keyCode, event)
 
     override fun onResume() {
         super.onResume()

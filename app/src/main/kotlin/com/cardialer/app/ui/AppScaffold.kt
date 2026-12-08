@@ -31,6 +31,8 @@ import com.cardialer.app.voice.VoiceDialActivity
 import com.cardialer.app.update.UpdateBanner
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -76,6 +78,9 @@ enum class Destination(@StringRes val label: Int, val icon: ImageVector) {
 fun AppScaffold(settings: AppSettings, viewModel: MainViewModel) {
     var current by rememberSaveable { mutableStateOf(Destination.FAVORITES) }
     val dialRequest by viewModel.dialRequest.collectAsStateWithLifecycle()
+    val missed by viewModel.missedCount.collectAsStateWithLifecycle()
+    val openRecents by viewModel.openRecents.collectAsStateWithLifecycle()
+    LaunchedEffect(openRecents) { if (openRecents > 0) current = Destination.RECENTS }
     var keypadInitial by rememberSaveable { mutableStateOf("") }
     LaunchedEffect(dialRequest) {
         dialRequest?.let {
@@ -115,7 +120,7 @@ fun AppScaffold(settings: AppSettings, viewModel: MainViewModel) {
                 ) {
                     Destination.entries.forEach { dest ->
                         if (dest == Destination.SETTINGS) VoiceNavItem(Modifier.fillMaxWidth().weight(1f))
-                        NavItem(dest, dest == current, { current = dest }, Modifier.fillMaxWidth().weight(1f))
+                        NavItem(dest, dest == current, { current = dest }, Modifier.fillMaxWidth().weight(1f), badge = if (dest == Destination.RECENTS) missed else 0)
                     }
                 }
                 content(Modifier.weight(1f).fillMaxHeight())
@@ -133,7 +138,7 @@ fun AppScaffold(settings: AppSettings, viewModel: MainViewModel) {
                 ) {
                     Destination.entries.forEach { dest ->
                         if (dest == Destination.SETTINGS) VoiceNavItem(Modifier.fillMaxHeight().weight(1f))
-                        NavItem(dest, dest == current, { current = dest }, Modifier.fillMaxHeight().weight(1f))
+                        NavItem(dest, dest == current, { current = dest }, Modifier.fillMaxHeight().weight(1f), badge = if (dest == Destination.RECENTS) missed else 0)
                     }
                 }
             }
@@ -171,7 +176,7 @@ private fun VoiceNavItem(modifier: Modifier) {
 }
 
 @Composable
-private fun NavItem(dest: Destination, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
+private fun NavItem(dest: Destination, selected: Boolean, onClick: () -> Unit, modifier: Modifier, badge: Int = 0) {
     val colors = MaterialTheme.colorScheme
     val tint = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant
     Column(
@@ -183,7 +188,17 @@ private fun NavItem(dest: Destination, selected: Boolean, onClick: () -> Unit, m
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Icon(dest.icon, contentDescription = null, tint = tint, modifier = Modifier.size(36.dp))
+        BadgedBox(
+            badge = {
+                if (badge > 0) {
+                    Badge(containerColor = MaterialTheme.colorScheme.error) {
+                        Text(if (badge > 99) "99+" else badge.toString(), style = MaterialTheme.typography.labelMedium)
+                    }
+                }
+            },
+        ) {
+            Icon(dest.icon, contentDescription = null, tint = tint, modifier = Modifier.size(36.dp))
+        }
         Text(
             stringResource(dest.label),
             color = tint,

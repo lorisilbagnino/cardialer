@@ -5,7 +5,9 @@ import com.cardialer.telephony.api.VehicleSignals
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -16,6 +18,15 @@ import javax.inject.Singleton
 @Singleton
 class FytVehicleSignals @Inject constructor(toolkit: FytToolkit) : VehicleSignals {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /**
+     * Tasto vocale: ogni aggiornamento di U_VA_CMD. Si scartano i valori inviati subito dopo la
+     * registrazione (sono lo stato attuale, non una pressione).
+     */
+    override val voiceKeyPresses: Flow<Unit> = toolkit.updates
+        .filter { it.module == FytProtocol.MODULE_MAIN && it.code == FytProtocol.U_MAIN_VA_CMD }
+        .filter { System.currentTimeMillis() - toolkit.connectedAtMillis > 3_000 }
+        .map { }
 
     override val headlightsOn: StateFlow<Boolean?> = toolkit.latest
         .map { it[FytProtocol.MODULE_MAIN to FytProtocol.U_MAIN_LAMPLET]?.int()?.let { v -> v != 0 } }

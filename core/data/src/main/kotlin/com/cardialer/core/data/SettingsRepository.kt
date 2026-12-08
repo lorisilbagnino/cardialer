@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
@@ -49,6 +50,10 @@ class SettingsRepository @Inject constructor(
             callOverlay = p[CALL_OVERLAY] ?: defaults.callOverlay,
             voiceDialSpeech = p[VOICE_SPEECH] ?: defaults.voiceDialSpeech,
             voiceDialAutoCall = p[VOICE_AUTO_CALL] ?: defaults.voiceDialAutoCall,
+            announceCaller = p[ANNOUNCE_CALLER] ?: defaults.announceCaller,
+            autoAnswerSeconds = p[AUTO_ANSWER] ?: defaults.autoAnswerSeconds,
+            steeringVoiceKey = p[STEERING_VOICE] ?: defaults.steeringVoiceKey,
+            recentsSeenMillis = p[RECENTS_SEEN] ?: defaults.recentsSeenMillis,
         )
     }
 
@@ -79,6 +84,11 @@ class SettingsRepository @Inject constructor(
     suspend fun setVoiceDialSpeech(enabled: Boolean) = edit { it[VOICE_SPEECH] = enabled }
     suspend fun setVoiceDialAutoCall(enabled: Boolean) = edit { it[VOICE_AUTO_CALL] = enabled }
 
+    suspend fun setAnnounceCaller(enabled: Boolean) = edit { it[ANNOUNCE_CALLER] = enabled }
+    suspend fun setAutoAnswerSeconds(seconds: Int) = edit { it[AUTO_ANSWER] = seconds.coerceIn(0, 60) }
+    suspend fun setSteeringVoiceKey(enabled: Boolean) = edit { it[STEERING_VOICE] = enabled }
+    suspend fun markRecentsSeen(millis: Long = System.currentTimeMillis()) = edit { it[RECENTS_SEEN] = millis }
+
     suspend fun setContactSourceEnabled(source: DataSource, enabled: Boolean) = edit { p ->
         val current = p[CONTACT_SOURCES] ?: AppSettings().contactSources.map { it.name }.toSet()
         p[CONTACT_SOURCES] = if (enabled) current + source.name else current - source.name
@@ -104,5 +114,9 @@ class SettingsRepository @Inject constructor(
         val CALL_OVERLAY = booleanPreferencesKey("call_overlay")
         val VOICE_SPEECH = booleanPreferencesKey("voice_speech")
         val VOICE_AUTO_CALL = booleanPreferencesKey("voice_auto_call")
+        val ANNOUNCE_CALLER = booleanPreferencesKey("announce_caller")
+        val AUTO_ANSWER = intPreferencesKey("auto_answer_seconds")
+        val STEERING_VOICE = booleanPreferencesKey("steering_voice_key")
+        val RECENTS_SEEN = longPreferencesKey("recents_seen")
     }
 }

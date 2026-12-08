@@ -28,6 +28,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,6 +61,10 @@ import java.util.Date
 
 @Composable
 fun RecentsScreen(modifier: Modifier = Modifier, viewModel: RecentsViewModel = hiltViewModel()) {
+    DisposableEffect(Unit) {
+        viewModel.markSeen()
+        onDispose { viewModel.markSeen() }
+    }
     PermissionGate(Manifest.permission.READ_CALL_LOG, Icons.Filled.History, R.string.recents_permission_text, onGranted = viewModel::refresh) {
         Recents(modifier, viewModel)
     }

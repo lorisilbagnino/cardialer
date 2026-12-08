@@ -9,7 +9,20 @@ Dialer per autoradio Android 2DIN con sistema autonomo (ATOTO S8 e altre unità 
 3. Al primo avvio concedi i permessi (rubrica, telefono, registro chiamate, notifiche).
 4. Solo per chiamate con SIM o con il Bluetooth standard di Android: *Impostazioni › App telefono predefinita*.
 
-Gli aggiornamenti vanno firmati con la stessa chiave: se cambia, disinstalla la versione precedente prima di installare la nuova.
+Le release (dalla 0.3.1) sono build di release firmate con la chiave di CarDialer: gli aggiornamenti si installano sopra solo se firmati con la stessa chiave.
+
+## Firma
+
+La chiave non è nel repository. Per firmare con la chiave di CarDialer, in `local.properties`:
+
+```
+cardialer.signing.storeFile=/percorso/cardialer-release.jks
+cardialer.signing.storePassword=…
+cardialer.signing.keyAlias=cardialer
+cardialer.signing.keyPassword=…
+```
+
+Senza queste righe si usa la firma di debug di Android (va bene per provare, ma non per aggiornare l'app installata in auto). Build da pubblicare: `./gradlew :app:assembleRelease` → `app/build/outputs/apk/release/app-release.apk`.
 
 ## Aggiornamenti dall'app
 

@@ -8,6 +8,11 @@ plugins {
     alias(libs.plugins.hilt)
 }
 
+// Impostazioni locali (local.properties, non su git): token per gli aggiornamenti e firma.
+val local = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+
 android {
     namespace = "com.cardialer.app"
     compileSdk = 35
@@ -16,23 +21,36 @@ android {
         applicationId = "com.cardialer.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.3.1"
 
         // Aggiornamenti in-app dalle release GitHub. Il token (sola lettura, solo questo
         // repository) si mette in local.properties, che non va su git:
         //   cardialer.updateToken=github_pat_…
-        val local = Properties().apply {
-            rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
-        }
         val repo = providers.gradleProperty("cardialer.updateRepo").getOrElse("")
         buildConfigField("String", "UPDATE_REPO", "\"$repo\"")
         buildConfigField("String", "UPDATE_TOKEN", "\"${local.getProperty("cardialer.updateToken", "")}\"")
     }
 
+    // Chiave di CarDialer, usata sia per debug sia per release: così qualunque APK installato
+    // in auto si può aggiornare. Senza chiave configurata si usa la firma di debug di Android.
+    val carSigning = local.getProperty("cardialer.signing.storeFile")?.let { path ->
+        signingConfigs.create("car") {
+            storeFile = file(path)
+            storePassword = local.getProperty("cardialer.signing.storePassword")
+            keyAlias = local.getProperty("cardialer.signing.keyAlias")
+            keyPassword = local.getProperty("cardialer.signing.keyPassword")
+        }
+    }
+
     buildTypes {
+        debug {
+            carSigning?.let { signingConfig = it }
+        }
         release {
+            signingConfig = carSigning ?: signingConfigs.getByName("debug")
             isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }

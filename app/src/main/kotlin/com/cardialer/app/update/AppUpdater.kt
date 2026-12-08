@@ -121,6 +121,14 @@ class AppUpdater @Inject constructor(
         }
     }
 
+    /** Installa un APK già presente (usato dagli strumenti di test della build debug). */
+    fun installLocal(file: File) {
+        scope.launch(Dispatchers.IO) {
+            _state.update { it.copy(installing = true, error = null) }
+            runCatching { install(file) }.onFailure { _state.update { it.copy(installing = false, error = UpdateError.INSTALL_FAILED) } }
+        }
+    }
+
     /** Esito dell'installer di Android (vedi [UpdateInstallReceiver]). */
     fun onInstallResult(success: Boolean) {
         _state.update { it.copy(installing = false, error = if (success) null else UpdateError.INSTALL_FAILED) }

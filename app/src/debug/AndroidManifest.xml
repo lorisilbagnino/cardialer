@@ -13,5 +13,6 @@
           adb shell am broadcast -n com.cardialer.app/.debug.SeedContactsReceiver -a com.cardialer.debug.SEED_CALLS
         -->
         <receiver android:name=".debug.SeedContactsReceiver" android:exported="true" />
+        <receiver android:name=".debug.InstallLocalReceiver" android:exported="true" />
     </application>
 </manifest>

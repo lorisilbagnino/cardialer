@@ -123,7 +123,7 @@
     <string name="fyt_download_phonebook">Scarica rubrica</string>
     <string name="fyt_copy_log">Copia registro</string>
     <string name="fyt_clear_log">Svuota</string>
-    <string name="fyt_diagnostics_hint">Messaggi grezzi del modulo Bluetooth dell\'autoradio. Fai una chiamata, ricevine una e scarica la rubrica, poi copia il registro: serve a tarare il protocollo.</string>
+    <string name="fyt_diagnostics_hint">Messaggi grezzi del modulo Bluetooth dell\'autoradio. Tocca Svuota, fai una prova (una chiamata, una ricevuta o il download della rubrica) e tocca Invia su GitHub: serve a tarare il protocollo. Ripeti per ogni prova.</string>
     <string name="back">Indietro</string>
     <string name="audio_title">Audio chiamata</string>
     <string name="audio_mic_unsupported">Durante le chiamate il microfono è gestito dal chip Bluetooth o dal modem: questa autoradio non permette alle app di regolare guadagno, limitatore o riduzione del rumore. Usa il test del microfono per verificarne livello e posizione.</string>
@@ -225,4 +225,16 @@
     <string name="widget_name">Preferiti CarDialer</string>
     <string name="widget_description">Contatti preferiti: un tocco per chiamare. Con il pulsante della chiamata vocale.</string>
     <string name="widget_empty">Aggiungi i preferiti in CarDialer</string>
+    <string name="crash_title">CarDialer si è chiuso per un errore</string>
+    <string name="crash_hint">Invia la segnalazione così si può correggere: \"Invia su GitHub\" apre il browser con la segnalazione già compilata, basta confermare con \"Submit new issue\". Senza browser, inquadra il codice QR con il telefono oppure condividi il testo.</string>
+    <string name="crash_send_github">Invia su GitHub</string>
+    <string name="crash_share">Condividi</string>
+    <string name="crash_copy">Copia</string>
+    <string name="crash_restart">Riapri CarDialer</string>
+    <string name="crash_close">Chiudi</string>
+    <string name="crash_qr">Inquadra con la fotocamera del telefono e invia il testo</string>
+    <string name="crash_copied">Segnalazione copiata</string>
+    <string name="crash_no_browser">Nessun browser disponibile: usa il codice QR</string>
+    <string name="crash_no_share">Nessuna app per condividere: usa il codice QR</string>
+    <string name="fyt_send_trimmed">Registro troppo lungo: escluse le %d righe più vecchie. Tocca Svuota prima di una prova per inviarlo completo.</string>
 </resources>

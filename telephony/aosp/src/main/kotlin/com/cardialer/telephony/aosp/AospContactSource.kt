@@ -21,6 +21,7 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.debounce
@@ -64,20 +65,26 @@ class AospContactSource @Inject constructor(
                 trySend(Unit)
             }
         }
-        resolver.registerContentObserver(ContactsContract.AUTHORITY_URI, true, observer)
+        // Senza permesso Android rifiuta l'osservatore (SecurityException): si aspetta che
+        // l'utente lo conceda, al primo avvio la richiesta arriva dopo.
+        while (!hasPermission() || runCatching { resolver.registerContentObserver(ContactsContract.AUTHORITY_URI, true, observer) }.isFailure) {
+            delay(PERMISSION_POLL_MS)
+        }
         trySend(Unit)
         awaitClose { resolver.unregisterContentObserver(observer) }
     }
 
     private fun query(): List<Contact> {
         if (!hasPermission()) return emptyList()
-        val cursor = context.contentResolver.query(
-            Phone.CONTENT_URI,
-            PROJECTION,
-            null,
-            null,
-            "${Phone.DISPLAY_NAME_PRIMARY} COLLATE LOCALIZED ASC",
-        ) ?: return emptyList()
+        val cursor = runCatching {
+            context.contentResolver.query(
+                Phone.CONTENT_URI,
+                PROJECTION,
+                null,
+                null,
+                "${Phone.DISPLAY_NAME_PRIMARY} COLLATE LOCALIZED ASC",
+            )
+        }.getOrNull() ?: return emptyList()
 
         // Un contatto Android può unire account diversi: lo si divide per sorgente, così il
         // filtro delle sorgenti nelle impostazioni lavora riga per riga.
@@ -122,6 +129,7 @@ class AospContactSource @Inject constructor(
     }
 
     companion object {
+        private const val PERMISSION_POLL_MS = 2_000L
         /** Tipo di account usato dal client PBAP di AOSP per i contatti del telefono collegato. */
         const val PBAP_ACCOUNT_TYPE = "com.android.bluetooth.pbapsync"
         private const val GOOGLE_ACCOUNT_TYPE = "com.google"

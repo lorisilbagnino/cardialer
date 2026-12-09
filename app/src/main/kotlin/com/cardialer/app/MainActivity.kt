@@ -20,6 +20,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cardialer.app.ui.AppScaffold
+import com.cardialer.app.crash.CrashActivity
+import com.cardialer.app.crash.CrashReporter
 import com.cardialer.app.ui.scale.ScaledUi
 import com.cardialer.app.ui.theme.CarDialerTheme
 import com.cardialer.app.ui.theme.isDarkTheme
@@ -39,6 +41,10 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Errore avvenuto mentre l'app era in background: lo si mostra al primo avvio.
+        if (CrashReporter.pendingReport(this) != null) {
+            startActivity(Intent(this, CrashActivity::class.java))
+        }
         enableEdgeToEdge()
         handleDialIntent(intent)
         updater.checkIfDue()

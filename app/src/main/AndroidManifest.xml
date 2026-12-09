@@ -70,6 +70,13 @@
         </activity>
 
         <activity
+            android:name=".crash.CrashActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:process=":crash"
+            android:taskAffinity="com.cardialer.app.crash" />
+
+        <activity
             android:name=".voice.VoiceDialActivity"
             android:excludeFromRecents="true"
             android:exported="true"

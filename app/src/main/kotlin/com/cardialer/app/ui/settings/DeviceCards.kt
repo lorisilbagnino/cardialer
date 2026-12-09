@@ -33,6 +33,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import android.widget.Toast
+import com.cardialer.app.crash.GitHubIssue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -185,6 +187,17 @@ fun FytDiagnosticsPage(vm: DeviceStatusViewModel, onBack: () -> Unit) {
                 },
                 modifier = Modifier.heightIn(min = 56.dp),
             ) { Text(stringResource(R.string.fyt_copy_log)) }
+            FilledTonalButton(
+                onClick = {
+                    val (uri, omitted) = GitHubIssue.logUri(context, "Diagnostica FYT", log)
+                    if (omitted > 0) {
+                        Toast.makeText(context, context.getString(R.string.fyt_send_trimmed, omitted), Toast.LENGTH_LONG).show()
+                    }
+                    GitHubIssue.open(context, uri)
+                },
+                enabled = log.isNotEmpty(),
+                modifier = Modifier.heightIn(min = 56.dp),
+            ) { Text(stringResource(R.string.crash_send_github)) }
             FilledTonalButton(onClick = { vm.fyt.clearLog() }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.fyt_clear_log)) }
         }
         Text(stringResource(R.string.fyt_diagnostics_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

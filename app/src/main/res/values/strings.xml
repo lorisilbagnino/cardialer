@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">CarDialer</string>
+    <string name="app_name" translatable="false">CarDialer</string>
 
     <string name="nav_favorites">Favorites</string>
     <string name="nav_recents">Recents</string>
@@ -125,7 +125,7 @@
     <string name="fyt_download_phonebook">Download phonebook</string>
     <string name="fyt_copy_log">Copy log</string>
     <string name="fyt_clear_log">Clear</string>
-    <string name="fyt_diagnostics_hint">Raw messages from the head unit Bluetooth module. Make a call, receive one and download the phonebook, then copy the log: it is used to calibrate the protocol.</string>
+    <string name="fyt_diagnostics_hint">Raw messages from the head unit Bluetooth module. Tap Clear, run one test (make a call, receive one or download the phonebook) and tap Send via GitHub: it is used to calibrate the protocol. Repeat for each test.</string>
     <string name="back">Back</string>
     <string name="audio_title">Call audio</string>
     <string name="audio_mic_unsupported">During calls the microphone is handled by the Bluetooth chip or the modem: this head unit does not let apps change gain, limiter or noise reduction. Use the microphone test to check level and position.</string>
@@ -227,4 +227,16 @@
     <string name="widget_name">CarDialer favorites</string>
     <string name="widget_description">Favorite contacts: one tap to call. Includes the voice call button.</string>
     <string name="widget_empty">Add favorites in CarDialer</string>
+    <string name="crash_title">CarDialer closed because of an error</string>
+    <string name="crash_hint">Send the report so it can be fixed: \"Send via GitHub\" opens the browser with the report already filled in, just confirm with \"Submit new issue\". Without a browser, scan the QR code with your phone or share the text.</string>
+    <string name="crash_send_github">Send via GitHub</string>
+    <string name="crash_share">Share</string>
+    <string name="crash_copy">Copy</string>
+    <string name="crash_restart">Restart CarDialer</string>
+    <string name="crash_close">Close</string>
+    <string name="crash_qr">Scan with your phone camera and send the text</string>
+    <string name="crash_copied">Report copied</string>
+    <string name="crash_no_browser">No browser available: use the QR code</string>
+    <string name="crash_no_share">No app to share with: use the QR code</string>
+    <string name="fyt_send_trimmed">Log too long: the oldest %d lines were left out. Tap Clear before a test to send it complete.</string>
 </resources>

@@ -33,9 +33,20 @@ Senza queste righe si usa la firma di debug di Android (va bene per provare, ma 
 
 Se Play Protect chiede di analizzare l'app: *More details › Install without scanning*.
 
+## Segnalare un problema senza PC
+
+Se l'app si chiude per un errore compare una schermata con il dettaglio:
+
+- **Invia su GitHub** apre nel browser dell'autoradio una nuova issue già compilata (serve essere entrati in GitHub nel browser): basta *Submit new issue*;
+- in alternativa si inquadra il **codice QR** con il telefono, oppure si usa *Condividi* / *Copia*.
+
+Le build di release sono offuscate: per leggere lo stack trace serve la mappa della versione (`app/build/outputs/mapping/release/mapping.txt`, da conservare per ogni release) e `retrace`.
+
 ## Primo controllo su autoradio FYT/ATOTO
 
-In *Impostazioni › Canali di chiamata rilevati* deve comparire "Telefono Bluetooth (modulo FYT/ATOTO)". Poi apri *Diagnostica FYT*, fai e ricevi una chiamata, tocca "Scarica rubrica" e copia il registro: serve a tarare il protocollo (`telephony/fyt/.../FytProtocol.kt`), ricavato in parte da log pubblici.
+In *Impostazioni › Canali di chiamata rilevati* deve comparire "Telefono Bluetooth (modulo FYT/ATOTO)". Poi apri *Diagnostica FYT*: per ogni prova (chiamata fatta, chiamata ricevuta, "Scarica rubrica") tocca *Svuota*, fai la prova e tocca *Invia su GitHub*. Serve a tarare il protocollo (`telephony/fyt/.../FytProtocol.kt`), ricavato in parte da log pubblici.
+
+Per provare senza autoradio: `tools/fakefyt` è un finto servizio `com.syu.ms` da installare sull'emulatore; i valori si cambiano con `adb shell am broadcast -n com.syu.ms/.SetValue -a com.syu.ms.SET --ei m 2 --ei c 9 --ei v 4` (modulo, codice, valore; `--es s testo` per le stringhe).
 
 ## Schermate
 

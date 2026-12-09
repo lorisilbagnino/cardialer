@@ -18,6 +18,7 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.debounce
@@ -49,21 +50,25 @@ class AospCallLogSource @Inject constructor(
         refreshTrigger.value++
     }
 
+    private fun hasPermission() =
+        ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED
+
     private fun changes(): Flow<Unit> = callbackFlow {
         val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
             override fun onChange(selfChange: Boolean) {
                 trySend(Unit)
             }
         }
-        context.contentResolver.registerContentObserver(CallLog.Calls.CONTENT_URI, true, observer)
+        // Senza permesso Android rifiuta l'osservatore: si aspetta che l'utente lo conceda.
+        while (!hasPermission() || runCatching { context.contentResolver.registerContentObserver(CallLog.Calls.CONTENT_URI, true, observer) }.isFailure) {
+            delay(PERMISSION_POLL_MS)
+        }
         trySend(Unit)
         awaitClose { context.contentResolver.unregisterContentObserver(observer) }
     }
 
     private fun query(): List<CallLogEntry> {
-        if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALL_LOG) != PackageManager.PERMISSION_GRANTED) {
-            return emptyList()
-        }
+        if (!hasPermission()) return emptyList()
         val projection = arrayOf(
             CallLog.Calls._ID, CallLog.Calls.NUMBER, CallLog.Calls.CACHED_NAME, CallLog.Calls.TYPE,
             CallLog.Calls.DATE, CallLog.Calls.DURATION, CallLog.Calls.PHONE_ACCOUNT_COMPONENT_NAME,
@@ -97,6 +102,7 @@ class AospCallLogSource @Inject constructor(
     }
 
     private companion object {
+        const val PERMISSION_POLL_MS = 2_000L
         const val MAX_ENTRIES = 500
     }
 }

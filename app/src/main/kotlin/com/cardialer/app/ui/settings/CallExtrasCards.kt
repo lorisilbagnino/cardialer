@@ -1,5 +1,11 @@
 package com.cardialer.app.ui.settings
 
+import com.cardialer.app.BuildConfig
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.filled.Coffee
+import androidx.compose.material.icons.Icons
 import android.app.Activity
 import android.content.Intent
 import android.media.RingtoneManager
@@ -167,5 +173,30 @@ fun DrivingCard(settings: AppSettings, viewModel: MainViewModel) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+/** Donazioni: apre la pagina Ko-fi nel browser. */
+@Composable
+fun SupportCard() {
+    val context = LocalContext.current
+    SettingCard {
+        Text(stringResource(R.string.support_title), style = MaterialTheme.typography.titleLarge)
+        Text(
+            stringResource(R.string.support_desc),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Button(
+            onClick = {
+                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.DONATE_URL))) }
+                    .onFailure { Toast.makeText(context, R.string.crash_no_browser, Toast.LENGTH_LONG).show() }
+            },
+            modifier = Modifier.heightIn(min = 56.dp),
+        ) {
+            Icon(Icons.Filled.Coffee, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.support_button), style = MaterialTheme.typography.titleMedium)
+        }
     }
 }

@@ -86,6 +86,7 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item { UpdatesCard() }
+            item { SupportCard() }
             item { SectionTitle(R.string.settings_calls) }
             item {
                 SettingCard {

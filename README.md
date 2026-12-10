@@ -2,6 +2,10 @@
 
 Dialer per autoradio Android 2DIN con sistema autonomo (ATOTO S8 e altre unità FYT, autoradio con Android standard). Chiama tramite il telefono collegato in Bluetooth o con la SIM dell'autoradio.
 
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Offrimi%20un%20caff%C3%A8-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/lorisilbagnino)
+
+*English: a phone dialer for standalone Android head units (FYT/ATOTO and standard Android). [Screenshots](docs/screenshots/en) · [Download](https://github.com/lorisilbagnino/cardialer/releases/latest)*
+
 ## Installazione sull'autoradio
 
 1. Dal browser dell'autoradio apri la pagina **Releases** del repository e scarica `CarDialer-<versione>.apk`.
@@ -52,12 +56,16 @@ Per provare senza autoradio: `tools/fakefyt` è un finto servizio `com.syu.ms` d
 
 | | | |
 |---|---|---|
-| ![Preferiti](docs/screenshots/01-preferiti-griglia.png) | ![Recenti](docs/screenshots/04-recenti.png) | ![Contatti](docs/screenshots/06-contatti.png) |
-| ![Tastierino](docs/screenshots/10-tastierino-suggerimenti.png) | ![Chiamata](docs/screenshots/20-chiamata-in-corso.png) | ![In arrivo](docs/screenshots/24-chiamata-in-arrivo.png) |
-| ![Finestra flottante](docs/screenshots/26-finestra-flottante.png) | ![Chiamata vocale](docs/screenshots/30-chiamata-vocale-conferma.png) | ![Tema chiaro](docs/screenshots/32-preferiti-tema-chiaro.png) |
-| ![Widget](docs/screenshots/33-widget-preferiti.png) | ![Aggiornamenti](docs/screenshots/34-impostazioni-aggiornamenti.png) | ![Alla guida](docs/screenshots/35-impostazioni-alla-guida.png) |
+| ![Preferiti e frequenti](docs/screenshots/it/01-preferiti.png) | ![Recenti](docs/screenshots/it/02-recenti.png) | ![Contatti](docs/screenshots/it/03-contatti.png) |
+| ![Numeri del contatto](docs/screenshots/it/04-contatto-numeri.png) | ![Tastierino](docs/screenshots/it/05-tastierino-suggerimenti.png) | ![Chiamata in arrivo](docs/screenshots/it/06-chiamata-in-arrivo.png) |
+| ![Chiamata in corso](docs/screenshots/it/07-chiamata-in-corso.png) | ![Microfono](docs/screenshots/it/08-pannello-microfono.png) | ![Finestra flottante](docs/screenshots/it/09-finestra-flottante.png) |
+| ![Chiamata vocale](docs/screenshots/it/10-chiamata-vocale.png) | ![Chiamate in arrivo](docs/screenshots/it/11-impostazioni-chiamate-in-arrivo.png) | ![Aggiornamenti e sostegno](docs/screenshots/it/12-impostazioni-aggiornamenti-sostegno.png) |
 
-Tutte le schermate sono in [`docs/screenshots`](docs/screenshots).
+Schermate in inglese: [`docs/screenshots/en`](docs/screenshots/en).
+
+## Sostieni il progetto
+
+CarDialer è gratuita e senza pubblicità. Se ti è utile puoi offrirmi un caffè su **[Ko-fi](https://ko-fi.com/lorisilbagnino)**: aiuta a provarla su altre autoradio e a continuare a migliorarla. Il link è anche nell'app (*Impostazioni › Sostieni CarDialer*).
 
 ## Struttura
 

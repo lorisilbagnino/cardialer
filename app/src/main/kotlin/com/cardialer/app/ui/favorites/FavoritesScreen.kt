@@ -173,7 +173,7 @@ private fun FrequentRow(items: List<FrequentItem>, onCall: (FrequentItem) -> Uni
             items(items, key = { it.number }) { item ->
                 Column(
                     Modifier
-                        .width(112.dp)
+                        .width(136.dp)
                         .clip(RoundedCornerShape(16.dp))
                         .combinedClickable(onClick = { onCall(item) }, onLongClick = { onLongPress(item) })
                         .padding(vertical = 8.dp),

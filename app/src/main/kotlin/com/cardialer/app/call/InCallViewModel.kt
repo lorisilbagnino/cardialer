@@ -55,6 +55,7 @@ class InCallViewModel @Inject constructor(
     fun hangup() = launch { controller.hangup() }
     fun setMuted(muted: Boolean) = launch { controller.setMuted(muted) }
     fun setHold(hold: Boolean) = launch { controller.setHold(hold) }
+    fun setAudioOnPhone(onPhone: Boolean) = launch { controller.setAudioOnPhone(onPhone) }
     fun sendDtmf(digit: Char) = launch { controller.sendDtmf(digit) }
 
     private fun launch(block: suspend () -> Unit) {

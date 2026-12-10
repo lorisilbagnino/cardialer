@@ -172,6 +172,7 @@ fun SettingsScreen(
                         settings.favoritesLayout,
                         viewModel::setFavoritesLayout,
                     )
+                    SwitchRow(R.string.favorites_show_frequent, settings.showFrequent) { viewModel.setShowFrequent(it) }
                 }
             }
 

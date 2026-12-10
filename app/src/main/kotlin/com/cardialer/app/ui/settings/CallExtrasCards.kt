@@ -1,6 +1,15 @@
 package com.cardialer.app.ui.settings
 
+import android.app.Activity
 import android.content.Intent
+import android.media.RingtoneManager
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.FilledTonalButton
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.net.Uri
 import android.provider.Settings
 import androidx.compose.foundation.layout.heightIn
@@ -33,6 +42,7 @@ fun IncomingCallCard(settings: AppSettings, viewModel: MainViewModel) {
         ).forEach { (value, label) ->
             RadioRow(stringResource(label), selected = settings.incomingCallDisplay == value) { viewModel.setIncomingCallDisplay(value) }
         }
+        RingtoneSettings(settings, viewModel)
         SwitchRow(R.string.incoming_notification, settings.incomingNotification) { viewModel.setIncomingNotification(it) }
         Text(
             stringResource(R.string.incoming_notification_desc),
@@ -45,6 +55,50 @@ fun IncomingCallCard(settings: AppSettings, viewModel: MainViewModel) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+@Composable
+private fun RingtoneSettings(settings: AppSettings, viewModel: MainViewModel) {
+    val context = LocalContext.current
+    val playing by viewModel.ringtonePlaying.collectAsStateWithLifecycle()
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        @Suppress("DEPRECATION")
+        val uri = result.data?.getParcelableExtra<Uri>(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+        if (result.resultCode == Activity.RESULT_OK) viewModel.setRingtoneUri(uri?.toString())
+    }
+    SwitchRow(R.string.ringtone_own, settings.ownRingtone) { viewModel.setOwnRingtone(it) }
+    Text(
+        stringResource(R.string.ringtone_own_desc),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    if (!settings.ownRingtone) return
+    val name = remember(settings.ringtoneUri) {
+        settings.ringtoneUri?.let { runCatching { RingtoneManager.getRingtone(context, Uri.parse(it))?.getTitle(context) }.getOrNull() }
+    } ?: stringResource(R.string.ringtone_builtin)
+    Text(stringResource(R.string.ringtone_sound, name), style = MaterialTheme.typography.bodyLarge)
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        FilledTonalButton(
+            onClick = {
+                val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER)
+                    .putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_RINGTONE)
+                    .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+                    .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, false)
+                    .putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, settings.ringtoneUri?.let(Uri::parse))
+                runCatching { picker.launch(intent) }
+                    .onFailure { Toast.makeText(context, R.string.ringtone_picker_missing, Toast.LENGTH_LONG).show() }
+            },
+            modifier = Modifier.heightIn(min = 56.dp),
+        ) { Text(stringResource(R.string.ringtone_choose)) }
+        if (settings.ringtoneUri != null) {
+            FilledTonalButton(onClick = { viewModel.setRingtoneUri(null) }, modifier = Modifier.heightIn(min = 56.dp)) {
+                Text(stringResource(R.string.ringtone_builtin))
+            }
+        }
+        FilledTonalButton(onClick = { viewModel.testRingtone(settings.ringtoneUri) }, modifier = Modifier.heightIn(min = 56.dp)) {
+            Text(stringResource(if (playing) R.string.mic_stop else R.string.ringtone_test))
+        }
     }
 }
 

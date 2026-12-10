@@ -44,6 +44,12 @@ data class AppSettings(
     val incomingNotification: Boolean = false,
     /** Parte con l'autoradio e resta attiva in background per vedere subito le chiamate. */
     val alwaysOn: Boolean = true,
+    /** Suoneria di CarDialer per le chiamate del modulo Bluetooth dell'autoradio. */
+    val ownRingtone: Boolean = false,
+    /** Suoneria scelta tra quelle di sistema; `null` = tono di CarDialer. */
+    val ringtoneUri: String? = null,
+    /** Sezione "Frequenti" nei preferiti, ricavata dal registro chiamate. */
+    val showFrequent: Boolean = true,
     /** Chiamata vocale: conferma a voce e chiamata automatica dopo il conto alla rovescia. */
     val voiceDialSpeech: Boolean = true,
     val voiceDialAutoCall: Boolean = true,

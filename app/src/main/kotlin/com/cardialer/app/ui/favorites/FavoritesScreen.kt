@@ -1,5 +1,7 @@
 package com.cardialer.app.ui.favorites
 
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -74,6 +76,8 @@ fun FavoritesScreen(modifier: Modifier = Modifier, viewModel: FavoritesViewModel
     val favorites by viewModel.favorites.collectAsStateWithLifecycle()
     val layout by viewModel.layout.collectAsStateWithLifecycle()
     val importable by viewModel.importable.collectAsStateWithLifecycle()
+    val frequent by viewModel.frequent.collectAsStateWithLifecycle()
+    var frequentSheet by remember { mutableStateOf<Contact?>(null) }
     var editing by rememberSaveable { mutableStateOf(false) }
     var sheetKey by remember { mutableStateOf<String?>(null) }
     val list = favorites ?: return
@@ -111,11 +115,33 @@ fun FavoritesScreen(modifier: Modifier = Modifier, viewModel: FavoritesViewModel
         if (editing) {
             Text(stringResource(R.string.favorites_edit_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        when {
-            list.isEmpty() -> EmptyFavorites(importable.size, viewModel::importStarred)
-            layout == FavoritesLayout.GRID -> FavoritesGrid(items, editing, { items = it }, commit, viewModel::remove, onCall = { placeCall(context, it.numberToCall) }, onLongPress = { sheetKey = it.key })
-            else -> FavoritesList(items, editing, { items = it }, commit, viewModel::remove, onCall = { placeCall(context, it.numberToCall) }, onLongPress = { sheetKey = it.key })
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            when {
+                list.isEmpty() -> EmptyFavorites(importable.size, viewModel::importStarred)
+                layout == FavoritesLayout.GRID -> FavoritesGrid(items, editing, { items = it }, commit, viewModel::remove, onCall = { placeCall(context, it.numberToCall) }, onLongPress = { sheetKey = it.key })
+                else -> FavoritesList(items, editing, { items = it }, commit, viewModel::remove, onCall = { placeCall(context, it.numberToCall) }, onLongPress = { sheetKey = it.key })
+            }
         }
+        if (frequent.isNotEmpty() && !editing) {
+            FrequentRow(frequent, onCall = { placeCall(context, it.number) }, onLongPress = { item -> item.contact?.let { frequentSheet = it } })
+        }
+    }
+
+    frequentSheet?.let { contact ->
+        NumbersSheet(
+            contact = contact,
+            onDismiss = { frequentSheet = null },
+            onCall = { number ->
+                frequentSheet = null
+                placeCall(context, number)
+            },
+            onSetDefault = { number -> viewModel.setPreferredNumber(contact, number) },
+            isFavorite = false,
+            onToggleFavorite = {
+                frequentSheet = null
+                viewModel.addFavorite(contact)
+            },
+        )
     }
 
     val shown = list.firstOrNull { it.key == sheetKey }
@@ -134,6 +160,31 @@ fun FavoritesScreen(modifier: Modifier = Modifier, viewModel: FavoritesViewModel
                 viewModel.remove(shown.key)
             },
         )
+    }
+}
+
+/** Numeri chiamati spesso: una riga di avatar sotto i preferiti. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun FrequentRow(items: List<FrequentItem>, onCall: (FrequentItem) -> Unit, onLongPress: (FrequentItem) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(R.string.favorites_frequent), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(items, key = { it.number }) { item ->
+                Column(
+                    Modifier
+                        .width(112.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .combinedClickable(onClick = { onCall(item) }, onLongClick = { onLongPress(item) })
+                        .padding(vertical = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    ContactAvatar(item.contact ?: Contact(item.number, item.name, emptyList(), DataSource.DEVICE), size = 64.dp)
+                    Text(item.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
     }
 }
 

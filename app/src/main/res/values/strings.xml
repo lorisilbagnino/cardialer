@@ -258,4 +258,18 @@
     <string name="always_on_desc">CarDialer starts when the head unit turns on and stays running in the background, so it sees calls right away. If the head unit closes apps when the car is switched off, open CarDialer once or add it to the apps that are not closed in the head unit settings.</string>
     <string name="always_on_channel">CarDialer running</string>
     <string name="always_on_notification">CarDialer is ready for calls</string>
+    <string name="call_audio_on_phone">On phone</string>
+    <string name="ringtone_own">CarDialer ringtone</string>
+    <string name="ringtone_own_desc">Rings for incoming calls from the head unit Bluetooth module (ATOTO/FYT), where the phone ringtone is often not heard. Leave it off if you already hear ringing.</string>
+    <string name="ringtone_sound">Sound: %1$s</string>
+    <string name="ringtone_builtin">CarDialer tone</string>
+    <string name="ringtone_choose">Choose ringtone</string>
+    <string name="ringtone_test">Test</string>
+    <string name="ringtone_picker_missing">This head unit has no ringtone list: the CarDialer tone is used.</string>
+    <string name="favorites_frequent">Frequent</string>
+    <string name="favorites_show_frequent">Show frequent contacts below favorites</string>
+    <string name="update_channel">Updates</string>
+    <string name="update_notification_text">Tap to open CarDialer and install it.</string>
+    <string name="update_obtainium">Update with Obtainium</string>
+    <string name="update_obtainium_desc">You can also follow updates with Obtainium: the button adds CarDialer (or opens the page to download Obtainium).</string>
 </resources>

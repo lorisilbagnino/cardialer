@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.SimCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -229,22 +230,39 @@ private fun OngoingControls(state: CallState.Active, viewModel: InCallViewModel,
         verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        // Solo i comandi che il canale supporta: sulle FYT mute, tastierino e attesa non ci sono.
+        // (Attesa resta visibile, disattivata, sulle chiamate Telecom che la abilitano più tardi.)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            ToggleAction(
-                icon = if (state.isMuted) Icons.Filled.MicOff else Icons.Filled.Mic,
-                label = R.string.call_mute,
-                active = state.isMuted,
-                enabled = state.canMute,
-                modifier = Modifier.weight(1f),
-            ) { viewModel.setMuted(!state.isMuted) }
-            ToggleAction(Icons.Filled.Dialpad, R.string.nav_keypad, active = false, enabled = state.canSendDtmf, modifier = Modifier.weight(1f), onClick = onKeypad)
-            ToggleAction(
-                icon = Icons.Filled.Pause,
-                label = R.string.call_hold,
-                active = state.status == CallState.Status.ON_HOLD,
-                enabled = state.canHold,
-                modifier = Modifier.weight(1f),
-            ) { viewModel.setHold(state.status != CallState.Status.ON_HOLD) }
+            if (state.canMute) {
+                ToggleAction(
+                    icon = if (state.isMuted) Icons.Filled.MicOff else Icons.Filled.Mic,
+                    label = R.string.call_mute,
+                    active = state.isMuted,
+                    enabled = true,
+                    modifier = Modifier.weight(1f),
+                ) { viewModel.setMuted(!state.isMuted) }
+            }
+            if (state.canSendDtmf) {
+                ToggleAction(Icons.Filled.Dialpad, R.string.nav_keypad, active = false, enabled = true, modifier = Modifier.weight(1f), onClick = onKeypad)
+            }
+            if (state.canHold || state.canMute) {
+                ToggleAction(
+                    icon = Icons.Filled.Pause,
+                    label = R.string.call_hold,
+                    active = state.status == CallState.Status.ON_HOLD,
+                    enabled = state.canHold,
+                    modifier = Modifier.weight(1f),
+                ) { viewModel.setHold(state.status != CallState.Status.ON_HOLD) }
+            }
+            if (state.canTransferAudio) {
+                ToggleAction(
+                    icon = Icons.Filled.PhoneAndroid,
+                    label = R.string.call_audio_on_phone,
+                    active = state.audioOnPhone,
+                    enabled = true,
+                    modifier = Modifier.weight(1f),
+                ) { viewModel.setAudioOnPhone(!state.audioOnPhone) }
+            }
             ToggleAction(Icons.Filled.GraphicEq, R.string.call_mic_panel, active = false, enabled = true, modifier = Modifier.weight(1f), onClick = onMic)
         }
         VolumeControl(viewModel)

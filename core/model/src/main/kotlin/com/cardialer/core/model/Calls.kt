@@ -30,6 +30,10 @@ sealed interface CallState {
         val canHold: Boolean = false,
         val canMute: Boolean = true,
         val canSendDtmf: Boolean = true,
+        /** Si può spostare l'audio sul telefono (e riportarlo in auto). */
+        val canTransferAudio: Boolean = false,
+        /** L'audio è sul telefono invece che negli altoparlanti dell'auto. */
+        val audioOnPhone: Boolean = false,
     ) : CallState
 
     enum class Status { DIALING, RINGING_INCOMING, ACTIVE, ON_HOLD, DISCONNECTING }

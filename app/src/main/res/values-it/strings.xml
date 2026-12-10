@@ -256,4 +256,18 @@
     <string name="always_on_desc">CarDialer si avvia all\'accensione e resta attiva in background, così vede subito le chiamate. Se l\'autoradio chiude le app quando spegni l\'auto, apri CarDialer una volta o aggiungila alle app da non chiudere nelle impostazioni dell\'autoradio.</string>
     <string name="always_on_channel">CarDialer attiva</string>
     <string name="always_on_notification">CarDialer è pronta per le chiamate</string>
+    <string name="call_audio_on_phone">Sul telefono</string>
+    <string name="ringtone_own">Suoneria di CarDialer</string>
+    <string name="ringtone_own_desc">Suona per le chiamate in arrivo dal modulo Bluetooth dell\'autoradio (ATOTO/FYT), dove spesso la suoneria del telefono non si sente. Lasciala spenta se senti già squillare.</string>
+    <string name="ringtone_sound">Suono: %1$s</string>
+    <string name="ringtone_builtin">Tono di CarDialer</string>
+    <string name="ringtone_choose">Scegli suoneria</string>
+    <string name="ringtone_test">Prova</string>
+    <string name="ringtone_picker_missing">Questa autoradio non ha l\'elenco delle suonerie: si usa il tono di CarDialer.</string>
+    <string name="favorites_frequent">Frequenti</string>
+    <string name="favorites_show_frequent">Mostra i contatti frequenti sotto i preferiti</string>
+    <string name="update_channel">Aggiornamenti</string>
+    <string name="update_notification_text">Tocca per aprire CarDialer e installarlo.</string>
+    <string name="update_obtainium">Aggiorna con Obtainium</string>
+    <string name="update_obtainium_desc">In alternativa puoi seguire gli aggiornamenti con Obtainium: il pulsante aggiunge CarDialer (o apre la pagina per scaricare Obtainium).</string>
 </resources>

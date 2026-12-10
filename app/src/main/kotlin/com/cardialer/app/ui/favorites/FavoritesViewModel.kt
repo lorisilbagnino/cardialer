@@ -2,12 +2,15 @@ package com.cardialer.app.ui.favorites
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.cardialer.core.data.CallLogRepository
 import com.cardialer.core.data.ContactsRepository
 import com.cardialer.core.data.Favorite
 import com.cardialer.core.data.FavoritesRepository
 import com.cardialer.core.data.SettingsRepository
 import com.cardialer.core.model.Contact
 import com.cardialer.core.model.FavoritesLayout
+import com.cardialer.core.model.FrequentCalls
+import com.cardialer.core.model.PhoneNumbers
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -17,12 +20,34 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/** Contatto frequente: [contact] `null` se il numero non è in rubrica. */
+data class FrequentItem(val number: String, val contact: Contact?, val name: String)
+
 @HiltViewModel
 class FavoritesViewModel @Inject constructor(
     private val repository: FavoritesRepository,
     private val contactsRepository: ContactsRepository,
     private val settingsRepository: SettingsRepository,
+    callLog: CallLogRepository,
 ) : ViewModel() {
+    /** Numeri chiamati spesso che non sono già tra i preferiti. */
+    val frequent: StateFlow<List<FrequentItem>> = combine(
+        callLog.entries, contactsRepository.contacts, repository.favorites, settingsRepository.settings,
+    ) { entries, contacts, favs, settings ->
+        if (!settings.showFrequent) return@combine emptyList()
+        val favNumbers = favs.flatMap { f -> f.contact?.numbers?.map { it.number }.orEmpty() + f.fallbackNumber }
+        FrequentCalls.top(entries, System.currentTimeMillis()) { n -> favNumbers.any { PhoneNumbers.sameNumber(it, n) } }
+            .map { f ->
+                val contact = contactsRepository.findByNumber(contacts, f.number)
+                FrequentItem(f.number, contact, contact?.displayName ?: f.name ?: f.number)
+            }
+            .distinctBy { it.contact?.key ?: it.number }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    fun addFavorite(contact: Contact) {
+        viewModelScope.launch { repository.add(contact) }
+    }
+
     val favorites: StateFlow<List<Favorite>?> = repository.favorites
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 

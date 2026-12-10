@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cardialer.core.data.SettingsRepository
 import com.cardialer.core.model.IncomingCallDisplay
+import com.cardialer.app.call.CallRinger
 import com.cardialer.core.model.AppSettings
 import com.cardialer.core.model.CallMode
 import com.cardialer.core.model.DataSource
@@ -28,7 +29,35 @@ class MainViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     vehicle: VehicleSignals,
     callLog: CallLogRepository,
+    private val ringer: CallRinger,
 ) : ViewModel() {
+    private val _ringtonePlaying = MutableStateFlow(false)
+    val ringtonePlaying: StateFlow<Boolean> = _ringtonePlaying
+
+    /** Prova della suoneria scelta; si ferma da sola dopo qualche secondo. */
+    fun testRingtone(uri: String?) {
+        if (_ringtonePlaying.value) {
+            stopRingtoneTest()
+            return
+        }
+        ringer.play(uri)
+        _ringtonePlaying.value = true
+        viewModelScope.launch {
+            kotlinx.coroutines.delay(6_000)
+            stopRingtoneTest()
+        }
+    }
+
+    fun stopRingtoneTest() {
+        if (!_ringtonePlaying.value) return
+        ringer.stop()
+        _ringtonePlaying.value = false
+    }
+
+    override fun onCleared() {
+        stopRingtoneTest()
+    }
+
     /** Chiamate perse dopo l'ultima apertura del registro. */
     val missedCount: StateFlow<Int> = combine(callLog.entries, settingsRepository.settings) { entries, s ->
         entries.count { it.direction == CallDirection.MISSED && it.timestampMillis > s.recentsSeenMillis }
@@ -73,6 +102,9 @@ class MainViewModel @Inject constructor(
     fun setIncomingCallDisplay(display: IncomingCallDisplay) = update { setIncomingCallDisplay(display) }
     fun setIncomingNotification(enabled: Boolean) = update { setIncomingNotification(enabled) }
     fun setAlwaysOn(enabled: Boolean) = update { setAlwaysOn(enabled) }
+    fun setOwnRingtone(enabled: Boolean) = update { setOwnRingtone(enabled) }
+    fun setRingtoneUri(uri: String?) = update { setRingtoneUri(uri) }
+    fun setShowFrequent(enabled: Boolean) = update { setShowFrequent(enabled) }
     fun setVoiceDialSpeech(enabled: Boolean) = update { setVoiceDialSpeech(enabled) }
     fun setVoiceDialAutoCall(enabled: Boolean) = update { setVoiceDialAutoCall(enabled) }
     fun setAnnounceCaller(enabled: Boolean) = update { setAnnounceCaller(enabled) }

@@ -104,6 +104,14 @@ object FytProtocol {
      */
     const val U_CALL_LOG_ENTRY = 35
 
+    /**
+     * Audio della chiamata tra auto e telefono: ints [0] o [1] imposta, [2] alterna (comando
+     * "CO" del chip). Stato in [U_AUDIO_ON_PHONE]. Dal codice di com.syu.ms: quale valore
+     * corrisponda al telefono è DA VERIFICARE (si assume 1 = telefono).
+     */
+    const val C_AUDIO_TRANSFER = 14
+    const val U_AUDIO_ON_PHONE = 18
+
     /** Sensibilità del microfono del chip Bluetooth: stringa "0" normale, "1" alta. */
     const val C_MIC_SENSITIVITY = 23
     /** Stato della sensibilità del microfono (0/1); non tutte le unità lo inviano. */

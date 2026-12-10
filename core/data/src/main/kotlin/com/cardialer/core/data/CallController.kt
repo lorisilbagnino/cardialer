@@ -143,6 +143,7 @@ class CallController internal constructor(
     suspend fun setHold(onHold: Boolean) = currentBackend()?.setHold(onHold)
     suspend fun sendDtmf(digit: Char) = currentBackend()?.sendDtmf(digit)
     suspend fun setMuted(muted: Boolean) = currentBackend()?.setMuted(muted)
+    suspend fun setAudioOnPhone(onPhone: Boolean) = currentBackend()?.setAudioOnPhone(onPhone)
 
     private companion object {
         const val ATTEMPT_WINDOW_MS = 10_000L

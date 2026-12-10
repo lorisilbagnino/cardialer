@@ -47,6 +47,7 @@ class FytCallBackend @Inject constructor(
     private var startedAt = 0L
     private var sawOutgoing = false
     private var hangupRequested = false
+    private var audioOnPhone = false
 
     override val observesCalls: Boolean get() = phoneState != null
 
@@ -56,6 +57,10 @@ class FytCallBackend @Inject constructor(
                 if (u.module != FytProtocol.MODULE_BT) return@collect
                 when (u.code) {
                     FytProtocol.U_PHONE_STATE -> u.int()?.let { onPhoneState(FytProtocol.phoneState(it)) }
+                    FytProtocol.U_AUDIO_ON_PHONE -> {
+                        audioOnPhone = (u.int() ?: 0) != 0
+                        publish()
+                    }
                     FytProtocol.U_CALL_NUMBER -> {
                         number = FytProtocol.callNumber(u.strings)
                         publish()
@@ -93,6 +98,7 @@ class FytCallBackend @Inject constructor(
                 ),
             )
             number = ""
+            audioOnPhone = false
             dialedNumber = null
             connectedAt = null
             sawOutgoing = false
@@ -118,6 +124,8 @@ class FytCallBackend @Inject constructor(
             canHold = false,
             canMute = false,
             canSendDtmf = false,
+            canTransferAudio = s == PhoneState.ACTIVE,
+            audioOnPhone = audioOnPhone,
         )
     }
 
@@ -127,6 +135,13 @@ class FytCallBackend @Inject constructor(
         dialedAt = System.currentTimeMillis()
         hangupRequested = false
         return toolkit.cmd(FytProtocol.C_DIAL, strings = arrayOf(number))
+    }
+
+    override suspend fun setAudioOnPhone(onPhone: Boolean) {
+        // Stato aggiornato subito: non tutte le unità rimandano l'aggiornamento 18.
+        audioOnPhone = onPhone
+        publish()
+        toolkit.cmd(FytProtocol.C_AUDIO_TRANSFER, ints = intArrayOf(if (onPhone) 1 else 0))
     }
 
     override suspend fun answer() {

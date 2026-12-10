@@ -24,12 +24,12 @@ cardialer.signing.keyPassword=…
 
 Senza queste righe si usa la firma di debug di Android (va bene per provare, ma non per aggiornare l'app installata in auto). Build da pubblicare: `./gradlew :app:assembleRelease` → `app/build/outputs/apk/release/app-release.apk`.
 
-## Aggiornamenti dall'app
+## Aggiornamenti
 
-*Impostazioni › Aggiornamenti* controlla l'ultima release di questo repository, scarica l'APK e lo installa (con conferma di Android). Il repository è privato, quindi serve un token GitHub **fine-grained**, solo per questo repository, con permesso *Contents: Read-only*:
+- **Dall'app:** *Impostazioni › Aggiornamenti* controlla l'ultima release, scarica l'APK e lo installa (con conferma di Android). Il controllo avviene anche in automatico (all'avvio e ogni 6 ore con l'app sempre attiva) e un avviso discreto segnala la nuova versione.
+- **Con [Obtainium](https://github.com/ImranR98/Obtainium):** aggiungi `https://github.com/lorisilbagnino/cardialer`, oppure usa il pulsante *Aggiorna con Obtainium* nelle impostazioni dell'app.
 
-- incollalo nell'app (*Impostazioni › Aggiornamenti › Token GitHub*), oppure
-- mettilo in `local.properties` (non va su git) prima di compilare: `cardialer.updateToken=github_pat_…`
+Ogni release contiene un solo APK (`CarDialer-<versione>.apk`), con tag `vX.Y.Z`.
 
 Se Play Protect chiede di analizzare l'app: *More details › Install without scanning*.
 

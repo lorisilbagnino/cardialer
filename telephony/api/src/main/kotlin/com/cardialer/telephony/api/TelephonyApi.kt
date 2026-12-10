@@ -42,6 +42,8 @@ interface CallBackend {
     suspend fun setHold(onHold: Boolean) {}
     suspend fun sendDtmf(digit: Char) {}
     suspend fun setMuted(muted: Boolean) {}
+    /** Sposta l'audio della chiamata tra auto e telefono (vedi [CallState.Active.canTransferAudio]). */
+    suspend fun setAudioOnPhone(onPhone: Boolean) {}
 }
 
 /**

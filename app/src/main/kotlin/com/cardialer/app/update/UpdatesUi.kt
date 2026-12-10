@@ -116,6 +116,25 @@ fun UpdateBanner(vm: UpdatesViewModel = hiltViewModel()) {
     }
 }
 
+/** Obtainium: gestore di aggiornamenti che segue le release GitHub. */
+@Composable
+private fun ObtainiumRow(repo: String) {
+    val context = LocalContext.current
+    Text(stringResource(R.string.update_obtainium_desc), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    FilledTonalButton(
+        onClick = {
+            val add = Intent(Intent.ACTION_VIEW, Uri.parse("obtainium://add/https://github.com/$repo"))
+            runCatching { context.startActivity(add) }.onFailure {
+                // Obtainium non installato: pagina per scaricarlo.
+                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(OBTAINIUM_DOWNLOAD))) }
+            }
+        },
+        modifier = Modifier.heightIn(min = 56.dp),
+    ) { Text(stringResource(R.string.update_obtainium), style = MaterialTheme.typography.titleMedium) }
+}
+
+private const val OBTAINIUM_DOWNLOAD = "https://github.com/ImranR98/Obtainium/releases/latest"
+
 @Composable
 fun UpdatesCard(vm: UpdatesViewModel = hiltViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
@@ -152,7 +171,10 @@ fun UpdatesCard(vm: UpdatesViewModel = hiltViewModel()) {
             Text(stringResource(R.string.update_check_now), style = MaterialTheme.typography.titleMedium)
         }
         SwitchRow(R.string.update_check_on_start, checkOnStart) { vm.setCheckOnStart(it) }
+        ObtainiumRow(vm.repo)
 
+        // Il token serve solo se il repository è privato.
+        if (state.error != UpdateError.UNAUTHORIZED && !hasToken && !vm.hasBuildToken) return@SettingCard
         Text(
             stringResource(
                 when {

@@ -1,5 +1,13 @@
 package com.cardialer.app.update
 
+import kotlinx.coroutines.delay
+import com.cardialer.app.ui.common.withAppLocale
+import com.cardialer.app.R
+import com.cardialer.app.MainActivity
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.app.NotificationCompat
+import android.app.NotificationManager
+import android.app.NotificationChannel
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -78,6 +86,52 @@ class AppUpdater @Inject constructor(
     var checkOnStart: Boolean
         get() = prefs.getBoolean(KEY_CHECK_ON_START, true)
         set(value) = prefs.edit().putBoolean(KEY_CHECK_ON_START, value).apply()
+
+    /**
+     * Con l'app sempre attiva non si passa dall'avvio: si controlla ogni [PERIODIC_MS] e si
+     * avvisa con una notifica discreta (una volta per versione).
+     */
+    fun startPeriodic() {
+        scope.launch {
+            while (true) {
+                checkIfDue()
+                delay(PERIODIC_MS)
+            }
+        }
+        scope.launch {
+            state.collect { s ->
+                val latest = s.latest ?: return@collect
+                if (s.updateAvailable && prefs.getString(KEY_NOTIFIED, null) != latest.tag) {
+                    prefs.edit().putString(KEY_NOTIFIED, latest.tag).apply()
+                    notifyUpdate(latest)
+                }
+            }
+        }
+    }
+
+    private fun notifyUpdate(latest: ReleaseInfo) {
+        val res = context.withAppLocale()
+        val manager = context.getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(
+            NotificationChannel(CHANNEL_UPDATES, res.getString(R.string.update_channel), NotificationManager.IMPORTANCE_LOW),
+        )
+        val open = PendingIntent.getActivity(
+            context, 3, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val notification = NotificationCompat.Builder(context, CHANNEL_UPDATES)
+            .setSmallIcon(R.drawable.ic_stat_call)
+            .setContentTitle(res.getString(R.string.update_available, latest.version.toString()))
+            .setContentText(res.getString(R.string.update_notification_text))
+            .setAutoCancel(true)
+            .setContentIntent(open)
+            .build()
+        val compat = NotificationManagerCompat.from(context)
+        if (compat.areNotificationsEnabled()) {
+            @Suppress("MissingPermission") // permesso verificato da areNotificationsEnabled()
+            runCatching { compat.notify(NOTIFICATION_UPDATE, notification) }
+        }
+    }
 
     /** Controllo all'avvio, al massimo ogni [MIN_INTERVAL_MS]. */
     fun checkIfDue() {
@@ -246,5 +300,9 @@ class AppUpdater @Inject constructor(
         const val KEY_LAST_CHECK = "last_check"
         const val KEY_CHECK_ON_START = "check_on_start"
         const val MIN_INTERVAL_MS = 30 * 60 * 1000L
+        const val PERIODIC_MS = 6 * 60 * 60 * 1000L
+        const val KEY_NOTIFIED = "notified_tag"
+        const val CHANNEL_UPDATES = "updates"
+        const val NOTIFICATION_UPDATE = 3
     }
 }

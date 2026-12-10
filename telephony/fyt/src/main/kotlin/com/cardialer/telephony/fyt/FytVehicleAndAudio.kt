@@ -6,6 +6,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.StateFlow
@@ -47,6 +49,19 @@ class FytAudioControl @Inject constructor(private val toolkit: FytToolkit) : Aud
     override val callVolume: StateFlow<Int> = toolkit.latest
         .map { it[FytProtocol.MODULE_SOUND to FytProtocol.U_SOUND_VOL]?.int() ?: 0 }
         .stateIn(scope, SharingStarted.Eagerly, 0)
+
+    /** Ultimo valore impostato: non tutte le unità rimandano lo stato ([FytProtocol.U_MIC_SENSITIVITY]). */
+    private val requestedBoost = MutableStateFlow(false)
+
+    override val micBoost: StateFlow<Boolean?> = combine(toolkit.connected, toolkit.latest, requestedBoost) { connected, latest, requested ->
+        if (!connected) null
+        else latest[FytProtocol.MODULE_BT to FytProtocol.U_MIC_SENSITIVITY]?.int()?.let { it == 1 } ?: requested
+    }.stateIn(scope, SharingStarted.Eagerly, null)
+
+    override fun setMicBoost(enabled: Boolean) {
+        requestedBoost.value = enabled
+        toolkit.cmd(FytProtocol.MODULE_BT, FytProtocol.C_MIC_SENSITIVITY, null, arrayOf(if (enabled) "1" else "0"))
+    }
 
     override fun setCallVolume(level: Int) {
         val current = callVolume.value

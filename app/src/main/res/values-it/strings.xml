@@ -141,7 +141,8 @@
     <string name="mic_gain">Guadagno: %1$d dB</string>
     <string name="mic_limiter">Limitatore automatico (evita la distorsione)</string>
     <string name="mic_noise_suppression">Elimina rumori di fondo</string>
-    <string name="mic_noise_unavailable">La riduzione del rumore non è disponibile su questo dispositivo.</string>
+    <string name="mic_noise_system">Usa il filtro di riduzione del rumore di Android.</string>
+    <string name="mic_noise_app">Usa il filtro di CarDialer (questa autoradio non ne ha uno di sistema): toglie il rombo del motore e abbassa il rumore di fondo nelle pause.</string>
     <string name="notification_channel_incoming">Chiamate in arrivo</string>
     <string name="notification_channel_ongoing">Chiamate in corso</string>
     <string name="favorite_add">Aggiungi ai preferiti</string>
@@ -237,4 +238,12 @@
     <string name="crash_no_browser">Nessun browser disponibile: usa il codice QR</string>
     <string name="crash_no_share">Nessuna app per condividere: usa il codice QR</string>
     <string name="fyt_send_trimmed">Registro troppo lungo: escluse le %d righe più vecchie. Tocca Svuota prima di una prova per inviarlo completo.</string>
+    <string name="call_mic_panel">Microfono</string>
+    <string name="call_mic_allow">Consenti l\'uso del microfono</string>
+    <string name="call_mic_blocked">Durante questa chiamata Android non lascia leggere il microfono alle app: il livello non è disponibile.</string>
+    <string name="call_mic_gain">Guadagno microfono</string>
+    <string name="call_mic_gain_normal">Normale</string>
+    <string name="call_mic_gain_high">Alto</string>
+    <string name="call_mic_gain_fyt">Sensibilità del microfono del modulo Bluetooth dell\'autoradio: ha solo questi due livelli. Chiedi a chi ti ascolta come ti sente.</string>
+    <string name="call_mic_gain_unavailable">Su questa autoradio il guadagno del microfono durante le chiamate non è regolabile dalle app.</string>
 </resources>

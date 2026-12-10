@@ -52,6 +52,30 @@ public class ToolkitService extends Service {
         }
     }
 
+    /** Come il chip: voci di rubrica (stato 2), poi registro chiamate (stato 4), poi fine (1). */
+    static void simulateDownload() {
+        String[][] book = {{"Mario Rossi", "3331234567"}, {"Anna Ferrari", "+393394455667"}, {"Officina", "0301234567"}};
+        for (String[] e : book) {
+            sendOnce(2, 29, new int[]{2}, null);
+            sendOnce(2, 22, null, e);
+        }
+        String now = new java.text.SimpleDateFormat("yyyy/MM/dd HH:mm:ss", java.util.Locale.ROOT).format(new java.util.Date());
+        String earlier = new java.text.SimpleDateFormat("yyyy/MM/dd HH:mm:ss", java.util.Locale.ROOT).format(new java.util.Date(System.currentTimeMillis() - 3_600_000L));
+        Object[][] log = {{3, "Mario Rossi", "3331234567", now}, {1, "", "0301234567", earlier}, {2, "Anna Ferrari", "+393394455667", earlier}};
+        for (Object[] e : log) {
+            sendOnce(2, 29, new int[]{4}, null);
+            sendOnce(2, 35, new int[]{(Integer) e[0]}, new String[]{(String) e[1], (String) e[2], (String) e[3]});
+        }
+        sendOnce(2, 29, new int[]{1}, null);
+    }
+
+    static synchronized void sendOnce(int module, int code, int[] ints, String[] strings) {
+        INTS.put(key(module, code), ints);
+        STRINGS.put(key(module, code), strings);
+        push(module, code);
+        try { Thread.sleep(30); } catch (InterruptedException ignored) { }
+    }
+
     static class Module extends Binder {
         final int id;
         Module(int id) { this.id = id; }
@@ -67,6 +91,12 @@ public class ToolkitService extends Service {
                     data.createFloatArray();
                     String[] strings = data.createStringArray();
                     Log.i(TAG, "cmd m" + id + " " + c + " " + java.util.Arrays.toString(ints) + " " + java.util.Arrays.toString(strings));
+                    if (id == 2 && c == 23 && strings != null && strings.length > 0) {
+                        INTS.put(key(2, 32), new int[]{"1".equals(strings[0]) ? 1 : 0});
+                        push(2, 32);
+                    } else if (id == 2 && c == 26) {
+                        new Thread(ToolkitService::simulateDownload).start();
+                    }
                     break;
                 }
                 case 3: { // register

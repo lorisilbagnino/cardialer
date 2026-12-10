@@ -42,4 +42,8 @@ data class CallEnd(
     val wasConnected: Boolean,
     /** Terminata per errore (numero non valido, rete…), non perché qualcuno ha riagganciato. */
     val failed: Boolean,
+    /** Inizio della chiamata (squillo o composizione), 0 se non noto. */
+    val startedAtMillis: Long = 0,
+    /** Inizio della conversazione, se c'è stata risposta. */
+    val connectedAtMillis: Long? = null,
 )

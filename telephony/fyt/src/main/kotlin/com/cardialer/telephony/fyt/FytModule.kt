@@ -1,6 +1,7 @@
 package com.cardialer.telephony.fyt
 
 import com.cardialer.telephony.api.CallBackend
+import com.cardialer.telephony.api.CallLogSource
 import com.cardialer.telephony.api.ContactSource
 import dagger.Binds
 import dagger.Module
@@ -16,4 +17,7 @@ interface FytModule {
 
     @Binds @IntoSet
     fun contactSource(impl: FytContactSource): ContactSource
+
+    @Binds @IntoSet
+    fun callLogSource(impl: FytCallLogSource): CallLogSource
 }

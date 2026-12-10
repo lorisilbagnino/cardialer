@@ -8,6 +8,8 @@ import android.media.AudioTrack
 import android.media.MediaRecorder
 import android.media.audiofx.NoiseSuppressor
 import androidx.lifecycle.ViewModel
+import com.cardialer.app.ui.common.HISTORY_SIZE
+import com.cardialer.core.model.NoiseReducer
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -46,7 +48,10 @@ class MicTestViewModel : ViewModel() {
     val gainDb = MutableStateFlow(0f)
     val limiter = MutableStateFlow(true)
     val noiseSuppression = MutableStateFlow(false)
-    val noiseSuppressionAvailable: Boolean = NoiseSuppressor.isAvailable()
+    /** Filtro di Android; senza, si usa [NoiseReducer] di CarDialer. */
+    val systemNoiseSuppressor: Boolean = NoiseSuppressor.isAvailable()
+    private val _history = MutableStateFlow<List<Float>>(emptyList())
+    val history: StateFlow<List<Float>> = _history.asStateFlow()
 
     private var job: Job? = null
     private var recorded: ShortArray? = null
@@ -59,6 +64,7 @@ class MicTestViewModel : ViewModel() {
         job?.cancel()
         _phase.value = MicTestPhase.IDLE
         _level.value = MicLevel()
+        _history.value = emptyList()
     }
 
     @SuppressLint("MissingPermission")
@@ -73,7 +79,9 @@ class MicTestViewModel : ViewModel() {
                 _phase.value = MicTestPhase.IDLE
                 return@launch
             }
-            val ns = if (noiseSuppression.value && noiseSuppressionAvailable) NoiseSuppressor.create(recorder.audioSessionId)?.apply { enabled = true } else null
+            val ns = if (noiseSuppression.value && systemNoiseSuppressor) NoiseSuppressor.create(recorder.audioSessionId)?.apply { enabled = true } else null
+            val reducer = NoiseReducer(RATE)
+            val samples = FloatArray(BLOCK)
             val out = if (record) ShortArray(RATE * RECORD_SECONDS) else null
             var written = 0
             _phase.value = if (record) MicTestPhase.RECORDING else MicTestPhase.LISTENING
@@ -84,11 +92,14 @@ class MicTestViewModel : ViewModel() {
                     val n = recorder.read(buf, 0, BLOCK)
                     if (n <= 0) continue
                     val gain = 10f.pow(gainDb.value / 20f)
+                    for (i in 0 until n) samples[i] = buf[i] / 32768f
+                    // Filtro di CarDialer quando quello di Android non c'è.
+                    if (noiseSuppression.value && ns == null) reducer.process(samples, n)
                     var sumSq = 0.0
                     var peak = 0f
                     var clipped = false
                     for (i in 0 until n) {
-                        var x = buf[i] / 32768f * gain
+                        var x = samples[i] * gain
                         if (abs(x) >= 1f && !limiter.value) clipped = true
                         x = if (limiter.value) limit(x) else x.coerceIn(-1f, 1f)
                         peak = max(peak, abs(x))
@@ -96,6 +107,7 @@ class MicTestViewModel : ViewModel() {
                         buf[i] = (x * 32767f).toInt().toShort()
                     }
                     _level.value = MicLevel(toDb(sqrt(sumSq / n).toFloat()), toDb(peak), clipped)
+                    _history.value = (_history.value + _level.value.rmsDb).takeLast(HISTORY_SIZE)
                     if (out != null) {
                         val count = minOf(n, out.size - written)
                         System.arraycopy(buf, 0, out, written, count)
@@ -112,8 +124,11 @@ class MicTestViewModel : ViewModel() {
                 recorded = out
                 play(out)
             }
-            _phase.value = MicTestPhase.IDLE
-            _level.value = MicLevel()
+            // Se è stato riavviato (opzione cambiata) lo stato lo gestisce il nuovo ascolto.
+            if (isActive) {
+                _phase.value = MicTestPhase.IDLE
+                _level.value = MicLevel()
+            }
         }
     }
 

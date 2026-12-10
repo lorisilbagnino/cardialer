@@ -76,4 +76,4 @@ Tutte le schermate sono in [`docs/screenshots`](docs/screenshots).
 - Build: `./gradlew :app:assembleDebug` · Test: `./gradlew :core:model:test :core:data:testDebugUnitTest :app:testDebugUnitTest`
 - La build debug include un generatore di contatti e chiamate di prova (vedi `app/src/debug/AndroidManifest.xml`).
 
-Il protocollo FYT è ricostruito anche grazie a [Pacjonek/fyt-dialer](https://github.com/Pacjonek/fyt-dialer) (Apache 2.0).
+Il protocollo FYT è ricostruito anche grazie a [Pacjonek/fyt-dialer](https://github.com/Pacjonek/fyt-dialer) (Apache 2.0) e all'analisi di `com.syu.ms` in [uis8581a2h10/com.syu.ms](https://github.com/uis8581a2h10/com.syu.ms) (registro chiamate, sensibilità del microfono, stati del telefono).

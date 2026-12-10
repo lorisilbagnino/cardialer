@@ -1,6 +1,8 @@
 package com.cardialer.app.call
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import androidx.lifecycle.viewModelScope
 import com.cardialer.core.data.CallController
 import com.cardialer.core.data.ContactsRepository
@@ -23,6 +25,7 @@ data class InCallUi(val call: CurrentCall?, val contact: Contact?)
 
 @HiltViewModel
 class InCallViewModel @Inject constructor(
+    @ApplicationContext context: Context,
     private val controller: CallController,
     contacts: ContactsRepository,
     settingsRepository: SettingsRepository,
@@ -37,6 +40,15 @@ class InCallViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.Eagerly, InCallUi(controller.current.value, null))
 
     val dialStatus: StateFlow<DialStatus?> = controller.dialStatus
+
+    /** Livello del microfono, attivo solo con il pannello aperto. */
+    val mic = CallMicMonitor(context, viewModelScope)
+    val micBoost: StateFlow<Boolean?> = audio.micBoost
+    fun setMicBoost(enabled: Boolean) = audio.setMicBoost(enabled)
+
+    override fun onCleared() {
+        mic.stop()
+    }
 
     fun answer() = launch { controller.answer() }
     fun reject() = launch { controller.reject() }

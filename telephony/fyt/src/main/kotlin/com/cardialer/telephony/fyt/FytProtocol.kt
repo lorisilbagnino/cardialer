@@ -79,7 +79,11 @@ object FytProtocol {
 
     enum class PhoneState { DISCONNECTED, CONNECTING, IDLE, DIALING, RINGING, ACTIVE }
 
-    /** Valori di [U_PHONE_STATE]. 0, 2 e 6 osservati nei log; 3, 4, 5 DA VERIFICARE. */
+    /**
+     * Valori di [U_PHONE_STATE]: 0 scollegato, 1 collegamento, 2 collegato, 3 composizione,
+     * 4 squillo, 5 conversazione, 7 in chiamata (dal codice di com.syu.ms). Su alcune unità le
+     * chiamate in arrivo passano da 3 invece che da 4.
+     */
     fun phoneState(value: Int): PhoneState = when (value) {
         0 -> PhoneState.DISCONNECTED
         1, 6 -> PhoneState.CONNECTING
@@ -90,4 +94,27 @@ object FytProtocol {
     }
 
     const val PHONEBOOK_DOWNLOADING = 2
+    /** [U_PHONEBOOK_STATUS] durante il download del registro chiamate (voci in [U_CALL_LOG_ENTRY]). */
+    const val CALL_LOG_DOWNLOADING = 4
+
+    /**
+     * Voce del registro chiamate del telefono: ints [tipo], strings [nome, numero, "yyyy/MM/dd
+     * HH:mm:ss"]. Arriva dopo la rubrica. Dal codice di com.syu.ms (risposta "PD" del chip);
+     * significato dei tipi DA VERIFICARE.
+     */
+    const val U_CALL_LOG_ENTRY = 35
+
+    /** Sensibilità del microfono del chip Bluetooth: stringa "0" normale, "1" alta. */
+    const val C_MIC_SENSITIVITY = 23
+    /** Stato della sensibilità del microfono (0/1); non tutte le unità lo inviano. */
+    const val U_MIC_SENSITIVITY = 32
+
+    /**
+     * Numero in chiamata ([U_CALL_NUMBER]): una sola stringa, oppure più stringhe col numero
+     * in seconda posizione (chiamate multiple). Si prende la prima che sembra un numero.
+     */
+    fun callNumber(strings: Array<String?>?): String {
+        val list = strings?.filterNotNull().orEmpty()
+        return list.firstOrNull { s -> s.count(Char::isDigit) >= 3 && s.none(Char::isLetter) } ?: list.firstOrNull().orEmpty()
+    }
 }

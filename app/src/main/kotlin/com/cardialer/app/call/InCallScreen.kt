@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.CallEnd
 import androidx.compose.material.icons.filled.Dialpad
+import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material.icons.filled.Pause
@@ -79,6 +80,7 @@ fun InCallScreen(viewModel: InCallViewModel) {
     val state = last
     val ended = ui.call == null
     var showKeypad by rememberSaveable { mutableStateOf(false) }
+    var showMic by rememberSaveable { mutableStateOf(false) }
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(24.dp)) {
@@ -92,7 +94,8 @@ fun InCallScreen(viewModel: InCallViewModel) {
                         state == null || ended -> Unit
                         state.status == CallState.Status.RINGING_INCOMING -> IncomingButtons(viewModel::answer, viewModel::reject)
                         showKeypad -> DtmfKeypad(onDigit = viewModel::sendDtmf, onClose = { showKeypad = false })
-                        else -> OngoingControls(state, viewModel, onKeypad = { showKeypad = true })
+                        showMic -> CallMicPanel(viewModel, onClose = { showMic = false })
+                        else -> OngoingControls(state, viewModel, onKeypad = { showKeypad = true }, onMic = { showMic = true })
                     }
                 }
             }
@@ -220,7 +223,7 @@ private fun IncomingButtons(onAnswer: () -> Unit, onReject: () -> Unit) {
 }
 
 @Composable
-private fun OngoingControls(state: CallState.Active, viewModel: InCallViewModel, onKeypad: () -> Unit) {
+private fun OngoingControls(state: CallState.Active, viewModel: InCallViewModel, onKeypad: () -> Unit, onMic: () -> Unit) {
     Column(
         Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
@@ -242,6 +245,7 @@ private fun OngoingControls(state: CallState.Active, viewModel: InCallViewModel,
                 enabled = state.canHold,
                 modifier = Modifier.weight(1f),
             ) { viewModel.setHold(state.status != CallState.Status.ON_HOLD) }
+            ToggleAction(Icons.Filled.GraphicEq, R.string.call_mic_panel, active = false, enabled = true, modifier = Modifier.weight(1f), onClick = onMic)
         }
         VolumeControl(viewModel)
         RoundAction(Icons.Filled.CallEnd, R.string.call_hangup, HangupRed, 104.dp, viewModel::hangup)
@@ -283,7 +287,7 @@ private fun SquareIcon(icon: ImageVector, @StringRes label: Int, onClick: () -> 
 }
 
 @Composable
-private fun ToggleAction(
+internal fun ToggleAction(
     icon: ImageVector,
     @StringRes label: Int,
     active: Boolean,

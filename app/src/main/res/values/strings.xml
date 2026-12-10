@@ -143,7 +143,8 @@
     <string name="mic_gain">Gain: %1$d dB</string>
     <string name="mic_limiter">Automatic limiter (avoids clipping)</string>
     <string name="mic_noise_suppression">Reduce background noise</string>
-    <string name="mic_noise_unavailable">Noise reduction is not available on this device.</string>
+    <string name="mic_noise_system">Uses the Android noise suppression filter.</string>
+    <string name="mic_noise_app">Uses the CarDialer filter (this head unit has no system one): removes engine rumble and lowers background noise between words.</string>
     <string name="notification_channel_incoming">Incoming calls</string>
     <string name="notification_channel_ongoing">Ongoing calls</string>
     <string name="favorite_add">Add to favorites</string>
@@ -239,4 +240,12 @@
     <string name="crash_no_browser">No browser available: use the QR code</string>
     <string name="crash_no_share">No app to share with: use the QR code</string>
     <string name="fyt_send_trimmed">Log too long: the oldest %d lines were left out. Tap Clear before a test to send it complete.</string>
+    <string name="call_mic_panel">Microphone</string>
+    <string name="call_mic_allow">Allow microphone access</string>
+    <string name="call_mic_blocked">During this call Android does not let apps read the microphone: the level is not available.</string>
+    <string name="call_mic_gain">Microphone gain</string>
+    <string name="call_mic_gain_normal">Normal</string>
+    <string name="call_mic_gain_high">High</string>
+    <string name="call_mic_gain_fyt">Microphone sensitivity of the head unit Bluetooth module: it only has these two levels. Ask the other person how you sound.</string>
+    <string name="call_mic_gain_unavailable">On this head unit the microphone gain during calls cannot be adjusted by apps.</string>
 </resources>

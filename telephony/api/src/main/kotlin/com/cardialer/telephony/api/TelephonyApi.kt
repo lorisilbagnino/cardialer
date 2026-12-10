@@ -61,6 +61,13 @@ interface CallLogSource {
     /** Si aggiorna da solo; vuoto se manca il permesso. */
     val entries: Flow<List<CallLogEntry>>
     fun refresh()
+
+    /**
+     * Registro del telefono Bluetooth tenuto dal modulo dell'autoradio (FYT): quando c'è, il
+     * registro di Android senza SIM contiene solo voci vecchie o estranee.
+     */
+    val isBluetoothPhoneLog: Boolean get() = false
+    fun isAvailable(): Boolean = true
 }
 
 /**
@@ -76,7 +83,18 @@ interface AudioControl {
     fun setLimiterEnabled(enabled: Boolean) {}
     fun setNoiseSuppressionEnabled(enabled: Boolean) {}
 
+    /**
+     * Sensibilità alta del microfono nelle chiamate, se l'autoradio la espone (sulle FYT il chip
+     * Bluetooth ha due livelli). `null` = non regolabile.
+     */
+    val micBoost: StateFlow<Boolean?> get() = UNSUPPORTED
+    fun setMicBoost(enabled: Boolean) {}
+
     enum class Capability { MIC_GAIN, LIMITER, NOISE_SUPPRESSION }
+
+    companion object {
+        private val UNSUPPORTED: StateFlow<Boolean?> = kotlinx.coroutines.flow.MutableStateFlow(null)
+    }
 }
 
 /** Segnali dell'auto letti dall'autoradio, quando disponibili. */

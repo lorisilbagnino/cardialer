@@ -44,6 +44,7 @@ class FytCallBackend @Inject constructor(
     private var dialedNumber: String? = null
     private var dialedAt = 0L
     private var connectedAt: Long? = null
+    private var startedAt = 0L
     private var sawOutgoing = false
     private var hangupRequested = false
 
@@ -56,7 +57,7 @@ class FytCallBackend @Inject constructor(
                 when (u.code) {
                     FytProtocol.U_PHONE_STATE -> u.int()?.let { onPhoneState(FytProtocol.phoneState(it)) }
                     FytProtocol.U_CALL_NUMBER -> {
-                        number = u.string().orEmpty()
+                        number = FytProtocol.callNumber(u.strings)
                         publish()
                     }
                 }
@@ -71,6 +72,7 @@ class FytCallBackend @Inject constructor(
         val old = phoneState
         phoneState = new
         val inCall = new in CALL_STATES
+        if (inCall && old !in CALL_STATES) startedAt = System.currentTimeMillis()
         when {
             new == PhoneState.DIALING -> sawOutgoing = true
             new == PhoneState.ACTIVE && connectedAt == null -> connectedAt = System.currentTimeMillis()
@@ -86,6 +88,8 @@ class FytCallBackend @Inject constructor(
                     // Il modulo FYT non dice perché la chiamata è finita: una chiamata in uscita
                     // chiusa da sola entro pochi secondi, senza risposta, si considera fallita.
                     failed = sawOutgoing && connectedAt == null && quick && !hangupRequested,
+                    startedAtMillis = startedAt,
+                    connectedAtMillis = connectedAt,
                 ),
             )
             number = ""

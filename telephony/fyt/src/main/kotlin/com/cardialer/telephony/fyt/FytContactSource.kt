@@ -45,7 +45,7 @@ class FytContactSource @Inject constructor(
     init {
         scope.launch {
             toolkit.updates.collect { u ->
-                if (u.module != FytProtocol.MODULE_BT) return@collect
+                if (u.module != FytProtocol.MODULE_BT || toolkit.isReplay()) return@collect
                 when (u.code) {
                     FytProtocol.U_PHONEBOOK_STATUS -> onStatus(u.int() ?: 0)
                     FytProtocol.U_PHONEBOOK_ENTRY -> onEntry(u.strings?.filterNotNull().orEmpty())

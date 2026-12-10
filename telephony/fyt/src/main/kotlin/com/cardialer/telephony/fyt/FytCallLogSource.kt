@@ -47,7 +47,7 @@ class FytCallLogSource @Inject constructor(
     init {
         scope.launch {
             toolkit.updates.collect { u ->
-                if (u.module != FytProtocol.MODULE_BT) return@collect
+                if (u.module != FytProtocol.MODULE_BT || toolkit.isReplay()) return@collect
                 when (u.code) {
                     FytProtocol.U_PHONEBOOK_STATUS -> if (u.int() != FytProtocol.CALL_LOG_DOWNLOADING) commit()
                     FytProtocol.U_CALL_LOG_ENTRY -> onEntry(u.int(), u.strings?.filterNotNull().orEmpty())

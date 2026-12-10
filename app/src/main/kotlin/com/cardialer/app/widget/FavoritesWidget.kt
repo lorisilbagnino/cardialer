@@ -132,7 +132,7 @@ class FavoritesWidget : GlanceAppWidget() {
         ) {
             Box(GlanceModifier.size(52.dp), contentAlignment = Alignment.Center) {
                 Circle(AVATAR_COLORS[abs(fav.key.hashCode()) % AVATAR_COLORS.size], 52)
-                Text(initialsOf(fav.name), style = TextStyle(color = ColorProvider(Color.White), fontSize = 20.sp, fontWeight = FontWeight.Medium))
+                Text(initialsOf(fav.name) ?: "#", style = TextStyle(color = ColorProvider(Color.White), fontSize = 20.sp, fontWeight = FontWeight.Medium))
             }
             Spacer(GlanceModifier.height(4.dp))
             Text(

@@ -14,7 +14,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -92,9 +95,11 @@ fun AppScaffold(settings: AppSettings, viewModel: MainViewModel) {
 
     // La Surface imposta anche il colore del testo predefinito (LocalContentColor).
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-    BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+    // La tastiera copre la barra di navigazione senza ridurla: lo spazio per la tastiera lo
+    // lasciano solo i contenuti (imePadding), così liste e campi restano visibili.
+    BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))) {
         val content = @Composable { modifier: Modifier ->
-            Column(modifier) {
+            Column(modifier.imePadding()) {
                 UpdateBanner()
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                 when (current) {

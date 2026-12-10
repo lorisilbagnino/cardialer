@@ -47,6 +47,12 @@ class FytToolkit @Inject constructor(
     @Volatile var connectedAtMillis: Long = 0
         private set
 
+    /**
+     * L'aggiornamento è la ripetizione dell'ultimo valore inviata alla registrazione, non un
+     * evento nuovo (per esempio l'ultima voce di rubrica di un download passato).
+     */
+    fun isReplay(): Boolean = System.currentTimeMillis() - connectedAtMillis < REPLAY_WINDOW_MS
+
     private val _connected = MutableStateFlow(false)
     val connected: StateFlow<Boolean> = _connected.asStateFlow()
 
@@ -197,6 +203,7 @@ class FytToolkit @Inject constructor(
     private companion object {
         const val TAG = "FytToolkit"
         const val RECONNECT_DELAY_MS = 3_000L
+        const val REPLAY_WINDOW_MS = 3_000L
         const val MAX_LOG_LINES = 500
     }
 }

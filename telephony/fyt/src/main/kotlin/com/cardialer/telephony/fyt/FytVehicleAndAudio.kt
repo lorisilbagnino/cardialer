@@ -27,7 +27,7 @@ class FytVehicleSignals @Inject constructor(toolkit: FytToolkit) : VehicleSignal
      */
     override val voiceKeyPresses: Flow<Unit> = toolkit.updates
         .filter { it.module == FytProtocol.MODULE_MAIN && it.code == FytProtocol.U_MAIN_VA_CMD }
-        .filter { System.currentTimeMillis() - toolkit.connectedAtMillis > 3_000 }
+        .filter { !toolkit.isReplay() }
         .map { }
 
     override val headlightsOn: StateFlow<Boolean?> = toolkit.latest

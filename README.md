@@ -4,7 +4,7 @@ Dialer per autoradio Android 2DIN con sistema autonomo (ATOTO S8 e altre unità 
 
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-Offrimi%20un%20caff%C3%A8-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/lorisilbagnino)
 
-*English: a phone dialer for standalone Android head units (FYT/ATOTO and standard Android). [Screenshots](docs/screenshots/en) · [Download](https://github.com/lorisilbagnino/cardialer/releases/latest)*
+*English: a free, open-source (GPL-3.0) phone dialer for standalone Android head units (FYT/ATOTO and standard Android). [Screenshots](docs/screenshots/en) · [Download](https://github.com/lorisilbagnino/cardialer/releases/latest)*
 
 ## Installazione sull'autoradio
 
@@ -65,7 +65,7 @@ Schermate in inglese: [`docs/screenshots/en`](docs/screenshots/en).
 
 ## Sostieni il progetto
 
-CarDialer è gratuita e senza pubblicità. Se ti è utile puoi offrirmi un caffè su **[Ko-fi](https://ko-fi.com/lorisilbagnino)**: aiuta a provarla su altre autoradio e a continuare a migliorarla. Il link è anche nell'app (*Impostazioni › Sostieni CarDialer*).
+CarDialer è gratuita, open source (GPL-3.0) e senza pubblicità. Se ti è utile puoi offrirmi un caffè su **[Ko-fi](https://ko-fi.com/lorisilbagnino)**: aiuta a provarla su altre autoradio e a continuare a migliorarla. Il link è anche nell'app (*Impostazioni › Sostieni CarDialer*).
 
 ## Struttura
 
@@ -83,5 +83,11 @@ CarDialer è gratuita e senza pubblicità. Se ti è utile puoi offrirmi un caff�
 - JDK 21 (impostato in `gradle.properties`), Android SDK 35.
 - Build: `./gradlew :app:assembleDebug` · Test: `./gradlew :core:model:test :core:data:testDebugUnitTest :app:testDebugUnitTest`
 - La build debug include un generatore di contatti e chiamate di prova (vedi `app/src/debug/AndroidManifest.xml`).
+
+## Licenza
+
+CarDialer è software libero, distribuito con licenza **GNU GPL v3.0 o successiva** (vedi [`LICENSE`](LICENSE)): puoi usarlo, studiarlo, modificarlo e ridistribuirlo, ma le versioni modificate che distribuisci devono restare open source con la stessa licenza.
+
+Copyright © 2026 lorisilbagnino.
 
 Il protocollo FYT è ricostruito anche grazie a [Pacjonek/fyt-dialer](https://github.com/Pacjonek/fyt-dialer) (Apache 2.0) e all'analisi di `com.syu.ms` in [uis8581a2h10/com.syu.ms](https://github.com/uis8581a2h10/com.syu.ms) (registro chiamate, sensibilità del microfono, stati del telefono).

@@ -273,6 +273,6 @@
     <string name="update_obtainium">Update with Obtainium</string>
     <string name="update_obtainium_desc">You can also follow updates with Obtainium: the button adds CarDialer (or opens the page to download Obtainium).</string>
     <string name="support_title">Support CarDialer</string>
-    <string name="support_desc">CarDialer is free and ad-free. If you find it useful, you can buy me a coffee on Ko-fi: it helps test it on more head units and keep improving it.</string>
+    <string name="support_desc">CarDialer is free, open source (GPL-3.0) and ad-free. If you find it useful, you can buy me a coffee on Ko-fi: it helps test it on more head units and keep improving it.</string>
     <string name="support_button">Buy me a coffee on Ko-fi</string>
 </resources>

@@ -271,6 +271,6 @@
     <string name="update_obtainium">Aggiorna con Obtainium</string>
     <string name="update_obtainium_desc">In alternativa puoi seguire gli aggiornamenti con Obtainium: il pulsante aggiunge CarDialer (o apre la pagina per scaricare Obtainium).</string>
     <string name="support_title">Sostieni CarDialer</string>
-    <string name="support_desc">CarDialer è gratuita e senza pubblicità. Se ti è utile, puoi offrirmi un caffè su Ko-fi: aiuta a provarla su altre autoradio e a continuare a migliorarla.</string>
+    <string name="support_desc">CarDialer è gratuita, open source (GPL-3.0) e senza pubblicità. Se ti è utile, puoi offrirmi un caffè su Ko-fi: aiuta a provarla su altre autoradio e a continuare a migliorarla.</string>
     <string name="support_button">Offrimi un caffè su Ko-fi</string>
 </resources>

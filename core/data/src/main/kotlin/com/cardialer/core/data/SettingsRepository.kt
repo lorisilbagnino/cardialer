@@ -13,6 +13,7 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.cardialer.core.model.AppSettings
 import com.cardialer.core.model.CallMode
+import com.cardialer.core.model.IncomingCallDisplay
 import com.cardialer.core.model.DataSource
 import com.cardialer.core.model.FavoritesLayout
 import com.cardialer.core.model.NumberFormatMode
@@ -48,6 +49,9 @@ class SettingsRepository @Inject constructor(
                 ?.toSet()
                 ?: defaults.contactSources,
             callOverlay = p[CALL_OVERLAY] ?: defaults.callOverlay,
+            incomingCallDisplay = p[INCOMING_DISPLAY].toEnum(defaults.incomingCallDisplay),
+            incomingNotification = p[INCOMING_NOTIFICATION] ?: defaults.incomingNotification,
+            alwaysOn = p[ALWAYS_ON] ?: defaults.alwaysOn,
             voiceDialSpeech = p[VOICE_SPEECH] ?: defaults.voiceDialSpeech,
             voiceDialAutoCall = p[VOICE_AUTO_CALL] ?: defaults.voiceDialAutoCall,
             announceCaller = p[ANNOUNCE_CALLER] ?: defaults.announceCaller,
@@ -81,6 +85,9 @@ class SettingsRepository @Inject constructor(
         edit { it[FAVORITES_LAYOUT] = layout.name }
 
     suspend fun setCallOverlay(enabled: Boolean) = edit { it[CALL_OVERLAY] = enabled }
+    suspend fun setIncomingCallDisplay(display: IncomingCallDisplay) = edit { it[INCOMING_DISPLAY] = display.name }
+    suspend fun setIncomingNotification(enabled: Boolean) = edit { it[INCOMING_NOTIFICATION] = enabled }
+    suspend fun setAlwaysOn(enabled: Boolean) = edit { it[ALWAYS_ON] = enabled }
     suspend fun setVoiceDialSpeech(enabled: Boolean) = edit { it[VOICE_SPEECH] = enabled }
     suspend fun setVoiceDialAutoCall(enabled: Boolean) = edit { it[VOICE_AUTO_CALL] = enabled }
 
@@ -112,6 +119,9 @@ class SettingsRepository @Inject constructor(
         val FAVORITES_LAYOUT = stringPreferencesKey("favorites_layout")
         val CONTACT_SOURCES = stringSetPreferencesKey("contact_sources")
         val CALL_OVERLAY = booleanPreferencesKey("call_overlay")
+        val INCOMING_DISPLAY = stringPreferencesKey("incoming_call_display")
+        val INCOMING_NOTIFICATION = booleanPreferencesKey("incoming_notification")
+        val ALWAYS_ON = booleanPreferencesKey("always_on")
         val VOICE_SPEECH = booleanPreferencesKey("voice_speech")
         val VOICE_AUTO_CALL = booleanPreferencesKey("voice_auto_call")
         val ANNOUNCE_CALLER = booleanPreferencesKey("announce_caller")

@@ -20,6 +20,33 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.cardialer.app.MainViewModel
 import com.cardialer.app.R
 import com.cardialer.core.model.AppSettings
+import com.cardialer.core.model.IncomingCallDisplay
+
+@Composable
+fun IncomingCallCard(settings: AppSettings, viewModel: MainViewModel) {
+    SettingCard {
+        Text(stringResource(R.string.incoming_title), style = MaterialTheme.typography.titleLarge)
+        listOf(
+            IncomingCallDisplay.FULL_SCREEN to R.string.incoming_full_screen,
+            IncomingCallDisplay.WINDOW to R.string.incoming_window,
+            IncomingCallDisplay.NONE to R.string.incoming_none,
+        ).forEach { (value, label) ->
+            RadioRow(stringResource(label), selected = settings.incomingCallDisplay == value) { viewModel.setIncomingCallDisplay(value) }
+        }
+        SwitchRow(R.string.incoming_notification, settings.incomingNotification) { viewModel.setIncomingNotification(it) }
+        Text(
+            stringResource(R.string.incoming_notification_desc),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        SwitchRow(R.string.always_on, settings.alwaysOn) { viewModel.setAlwaysOn(it) }
+        Text(
+            stringResource(R.string.always_on_desc),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
 
 @Composable
 fun CallOverlayCard(settings: AppSettings, viewModel: MainViewModel) {

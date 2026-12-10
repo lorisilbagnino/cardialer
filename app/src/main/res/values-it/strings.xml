@@ -246,4 +246,14 @@
     <string name="call_mic_gain_high">Alto</string>
     <string name="call_mic_gain_fyt">Sensibilità del microfono del modulo Bluetooth dell\'autoradio: ha solo questi due livelli. Chiedi a chi ti ascolta come ti sente.</string>
     <string name="call_mic_gain_unavailable">Su questa autoradio il guadagno del microfono durante le chiamate non è regolabile dalle app.</string>
+    <string name="incoming_title">Chiamate in arrivo</string>
+    <string name="incoming_full_screen">Schermata intera, sopra tutte le app</string>
+    <string name="incoming_window">Finestra flottante con Rispondi/Rifiuta (il navigatore resta visibile)</string>
+    <string name="incoming_none">Niente: usa la schermata dell\'autoradio</string>
+    <string name="incoming_notification">Notifica a comparsa</string>
+    <string name="incoming_notification_desc">Spenta, la chiamata resta solo nella barra delle notifiche e non copre la schermata. Se manca il permesso «Mostra sopra altre app» la notifica a comparsa si usa comunque per aprire la schermata intera.</string>
+    <string name="always_on">Sempre attiva (parte con l\'autoradio)</string>
+    <string name="always_on_desc">CarDialer si avvia all\'accensione e resta attiva in background, così vede subito le chiamate. Se l\'autoradio chiude le app quando spegni l\'auto, apri CarDialer una volta o aggiungila alle app da non chiudere nelle impostazioni dell\'autoradio.</string>
+    <string name="always_on_channel">CarDialer attiva</string>
+    <string name="always_on_notification">CarDialer è pronta per le chiamate</string>
 </resources>

@@ -73,7 +73,7 @@ fun CallBubble(overlay: CallOverlay) {
                     overlay.moveBy(amount.x, amount.y)
                 }
             }
-            val person = contact ?: Contact(state.number, state.name ?: state.number.ifEmpty { "?" }, emptyList(), DataSource.DEVICE)
+            val person = contact ?: Contact(state.number, state.name ?: state.number.ifEmpty { stringResource(R.string.call_unknown_number) }, emptyList(), DataSource.DEVICE)
             if (compact && !ringing) {
                 Column(
                     drag

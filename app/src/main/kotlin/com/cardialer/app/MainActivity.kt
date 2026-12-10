@@ -28,6 +28,7 @@ import com.cardialer.app.ui.theme.isDarkTheme
 import dagger.hilt.android.AndroidEntryPoint
 import com.cardialer.app.update.AppUpdater
 import com.cardialer.app.call.CallKeys
+import com.cardialer.app.service.AlwaysOn
 import com.cardialer.core.data.CallController
 import androidx.lifecycle.lifecycleScope
 import javax.inject.Inject
@@ -38,6 +39,12 @@ class MainActivity : AppCompatActivity() {
     private val viewModel: MainViewModel by viewModels()
     @Inject lateinit var updater: AppUpdater
     @Inject lateinit var callController: CallController
+    @Inject lateinit var alwaysOn: AlwaysOn
+
+    override fun onStart() {
+        super.onStart()
+        alwaysOn.ensureRunning()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

@@ -248,4 +248,14 @@
     <string name="call_mic_gain_high">High</string>
     <string name="call_mic_gain_fyt">Microphone sensitivity of the head unit Bluetooth module: it only has these two levels. Ask the other person how you sound.</string>
     <string name="call_mic_gain_unavailable">On this head unit the microphone gain during calls cannot be adjusted by apps.</string>
+    <string name="incoming_title">Incoming calls</string>
+    <string name="incoming_full_screen">Full screen, above all apps</string>
+    <string name="incoming_window">Floating window with Answer/Decline (navigation stays visible)</string>
+    <string name="incoming_none">Nothing: use the head unit screen</string>
+    <string name="incoming_notification">Pop-up notification</string>
+    <string name="incoming_notification_desc">When off, the call stays only in the notification shade and does not cover the screen. Without the «Display over other apps» permission the pop-up notification is still used to open the full screen.</string>
+    <string name="always_on">Always on (starts with the head unit)</string>
+    <string name="always_on_desc">CarDialer starts when the head unit turns on and stays running in the background, so it sees calls right away. If the head unit closes apps when the car is switched off, open CarDialer once or add it to the apps that are not closed in the head unit settings.</string>
+    <string name="always_on_channel">CarDialer running</string>
+    <string name="always_on_notification">CarDialer is ready for calls</string>
 </resources>

@@ -7,6 +7,7 @@ import com.cardialer.app.call.CallNotifier
 import com.cardialer.app.call.CallOverlay
 import com.cardialer.app.call.CallAssistant
 import com.cardialer.app.widget.WidgetUpdater
+import com.cardialer.app.service.AlwaysOn
 import com.cardialer.telephony.fyt.FytToolkit
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
@@ -18,6 +19,7 @@ class CarDialerApp : Application() {
     @Inject lateinit var callOverlay: CallOverlay
     @Inject lateinit var callAssistant: CallAssistant
     @Inject lateinit var widgetUpdater: WidgetUpdater
+    @Inject lateinit var alwaysOn: AlwaysOn
 
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(base)
@@ -37,6 +39,7 @@ class CarDialerApp : Application() {
         callOverlay.start()
         callAssistant.start()
         widgetUpdater.start()
+        alwaysOn.start()
         // Sulle autoradio FYT (ATOTO…) ci si collega subito al modulo Bluetooth.
         fytToolkit.connect()
     }

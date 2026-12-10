@@ -7,6 +7,12 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.provider.Settings
+import com.cardialer.core.data.SettingsRepository
+import com.cardialer.core.model.AppSettings
+import com.cardialer.core.model.IncomingCallDisplay
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -36,8 +42,18 @@ import javax.inject.Singleton
 class CallNotifier @Inject constructor(
     @ApplicationContext private val context: Context,
     private val controller: CallController,
+    settingsRepository: SettingsRepository,
     @ApplicationScope private val scope: CoroutineScope,
 ) {
+    private val settings = settingsRepository.settings.stateIn(scope, SharingStarted.Eagerly, AppSettings())
+
+    /**
+     * Senza il permesso "mostra sopra altre app" Android può bloccare l'apertura della
+     * schermata da background: allora la si apre tramite la notifica a schermo intero.
+     */
+    private fun needsFullScreenNotification() =
+        settings.value.incomingCallDisplay == IncomingCallDisplay.FULL_SCREEN && !Settings.canDrawOverlays(context)
+
     fun start() {
         createChannel()
         scope.launch {
@@ -57,7 +73,7 @@ class CallNotifier @Inject constructor(
                 .map { it?.let { c -> c.copy(state = c.state.copy(isMuted = false)) } } // il mute non cambia la notifica
                 .distinctUntilChanged { a, b -> a?.state?.id == b?.state?.id && a?.state?.status == b?.state?.status && a?.state?.number == b?.state?.number }
                 .collect { call ->
-                    if (call != null && previous == null) showScreen()
+                    if (call != null && previous == null && settings.value.incomingCallDisplay == IncomingCallDisplay.FULL_SCREEN) showScreen()
                     if (call == null) cancel() else notify(call)
                     previous = call
                 }
@@ -90,23 +106,26 @@ class CallNotifier @Inject constructor(
         ) return
         val res = context.withAppLocale()
         val ringing = call.state.status == CallState.Status.RINGING_INCOMING
+        // A comparsa solo se richiesta (o indispensabile per aprire la schermata); altrimenti
+        // la notifica resta solo nella barra, senza coprire schermata o finestra.
+        val headsUp = ringing && (settings.value.incomingNotification || needsFullScreenNotification())
         val screen = PendingIntent.getActivity(
             context, 0,
             Intent(context, InCallActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val title = call.state.name ?: call.state.number.ifEmpty { res.getString(R.string.call_unknown_number) }
-        val builder = NotificationCompat.Builder(context, if (ringing) CHANNEL_INCOMING else CHANNEL_ONGOING)
+        val builder = NotificationCompat.Builder(context, if (headsUp) CHANNEL_INCOMING else CHANNEL_ONGOING)
             .setSmallIcon(R.drawable.ic_stat_call)
             .setContentTitle(title)
             .setContentText(res.getString(if (ringing) R.string.call_status_incoming else R.string.call_status_ongoing))
             .setCategory(NotificationCompat.CATEGORY_CALL)
-            .setPriority(if (ringing) NotificationCompat.PRIORITY_MAX else NotificationCompat.PRIORITY_LOW)
-            .setOnlyAlertOnce(!ringing)
+            .setPriority(if (headsUp) NotificationCompat.PRIORITY_MAX else NotificationCompat.PRIORITY_LOW)
+            .setOnlyAlertOnce(!headsUp)
             .setOngoing(true)
             .setContentIntent(screen)
         if (ringing) {
-            builder.setFullScreenIntent(screen, true)
+            if (needsFullScreenNotification()) builder.setFullScreenIntent(screen, true)
             builder.addAction(0, res.getString(R.string.call_reject), action(CallActionReceiver.ACTION_REJECT))
             builder.addAction(0, res.getString(R.string.call_answer), action(CallActionReceiver.ACTION_ANSWER))
         } else {

@@ -33,6 +33,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import com.cardialer.core.model.IncomingCallDisplay
+import com.cardialer.core.model.CallState
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -72,10 +75,21 @@ class CallOverlay @Inject constructor(
     fun start() {
         scope.launch(Dispatchers.Main) {
             combine(
-                controller.current.map { it != null },
-                settings.map { it.callOverlay },
+                controller.current.map { it?.state?.status },
+                settings,
                 InCallVisibility.visible,
-            ) { inCall, enabled, screenVisible -> inCall && enabled && !screenVisible }
+            ) { status, s, screenVisible ->
+                when {
+                    status == null || screenVisible -> false
+                    // Squillo: la finestra c'è se è la scelta per le chiamate in arrivo, mai con "Nessuna".
+                    status == CallState.Status.RINGING_INCOMING -> when (s.incomingCallDisplay) {
+                        IncomingCallDisplay.WINDOW -> true
+                        IncomingCallDisplay.NONE -> false
+                        IncomingCallDisplay.FULL_SCREEN -> s.callOverlay
+                    }
+                    else -> s.callOverlay || s.incomingCallDisplay == IncomingCallDisplay.WINDOW
+                }
+            }.distinctUntilChanged()
                 .collect { show -> if (show && canDraw()) show() else hide() }
         }
     }

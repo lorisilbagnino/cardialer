@@ -14,6 +14,16 @@ enum class ThemeMode {
 
 enum class FavoritesLayout { LIST, GRID }
 
+/** Cosa mostra CarDialer quando arriva una chiamata. */
+enum class IncomingCallDisplay {
+    /** Schermata della chiamata a tutto schermo, sopra qualunque app. */
+    FULL_SCREEN,
+    /** Solo la finestra flottante con Rispondi/Rifiuta: il navigatore resta visibile. */
+    WINDOW,
+    /** Niente: si usa la schermata dell'autoradio (la chiamata si gestisce lo stesso dall'app). */
+    NONE,
+}
+
 data class AppSettings(
     val callMode: CallMode = CallMode.AUTO,
     /** Prefisso del proprio paese, usato per convertire i numeri tra formato nazionale e internazionale. */
@@ -29,6 +39,11 @@ data class AppSettings(
     val contactSources: Set<DataSource> = setOf(DataSource.BLUETOOTH_PHONE, DataSource.DEVICE),
     /** Finestra flottante della chiamata sopra le altre app. */
     val callOverlay: Boolean = true,
+    val incomingCallDisplay: IncomingCallDisplay = IncomingCallDisplay.FULL_SCREEN,
+    /** Notifica a comparsa per le chiamate in arrivo (oltre alla schermata o alla finestra). */
+    val incomingNotification: Boolean = false,
+    /** Parte con l'autoradio e resta attiva in background per vedere subito le chiamate. */
+    val alwaysOn: Boolean = true,
     /** Chiamata vocale: conferma a voce e chiamata automatica dopo il conto alla rovescia. */
     val voiceDialSpeech: Boolean = true,
     val voiceDialAutoCall: Boolean = true,

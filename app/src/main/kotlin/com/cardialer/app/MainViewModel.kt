@@ -3,6 +3,7 @@ package com.cardialer.app
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cardialer.core.data.SettingsRepository
+import com.cardialer.core.model.IncomingCallDisplay
 import com.cardialer.core.model.AppSettings
 import com.cardialer.core.model.CallMode
 import com.cardialer.core.model.DataSource
@@ -69,6 +70,9 @@ class MainViewModel @Inject constructor(
     fun setAccentColor(argb: Long) = update { setAccentColor(argb) }
     fun setFavoritesLayout(layout: FavoritesLayout) = update { setFavoritesLayout(layout) }
     fun setCallOverlay(enabled: Boolean) = update { setCallOverlay(enabled) }
+    fun setIncomingCallDisplay(display: IncomingCallDisplay) = update { setIncomingCallDisplay(display) }
+    fun setIncomingNotification(enabled: Boolean) = update { setIncomingNotification(enabled) }
+    fun setAlwaysOn(enabled: Boolean) = update { setAlwaysOn(enabled) }
     fun setVoiceDialSpeech(enabled: Boolean) = update { setVoiceDialSpeech(enabled) }
     fun setVoiceDialAutoCall(enabled: Boolean) = update { setVoiceDialAutoCall(enabled) }
     fun setAnnounceCaller(enabled: Boolean) = update { setAnnounceCaller(enabled) }

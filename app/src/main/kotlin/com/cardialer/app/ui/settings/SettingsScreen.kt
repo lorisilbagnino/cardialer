@@ -108,6 +108,7 @@ fun SettingsScreen(
             }
 
             item { NumberFormatCard(settings, viewModel) }
+            item { IncomingCallCard(settings, viewModel) }
             item { CallOverlayCard(settings, viewModel) }
             item { VoiceDialCard(settings, viewModel) }
             item { DrivingCard(settings, viewModel) }

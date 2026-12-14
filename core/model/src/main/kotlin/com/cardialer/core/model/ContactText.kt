@@ -38,6 +38,12 @@ object PhoneNumbers {
      */
     fun matchKey(number: String): String = digits(number).takeLast(MATCH_DIGITS)
 
+    /** Per lo schermo: il prefisso internazionale "00" diventa "+" ("0039 333…" → "+39 333…"). */
+    fun international(number: String): String {
+        val t = number.trim()
+        return if (t.startsWith("00") && t.length > 4) "+" + t.substring(2).trimStart() else t
+    }
+
     fun sameNumber(a: String, b: String): Boolean {
         val ka = matchKey(a)
         return ka.isNotEmpty() && ka == matchKey(b)

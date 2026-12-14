@@ -1,5 +1,6 @@
 package com.cardialer.app.ui.keypad
 
+import com.cardialer.app.ui.common.displayNumber
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -125,7 +126,7 @@ private fun Suggestions(items: List<Pair<Contact, PhoneNumber>>, onCall: (String
                 ContactAvatar(contact, size = 44.dp)
                 Column(Modifier.weight(1f)) {
                     Text(contact.displayName, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text("${numberTypeLabel(number)} · ${number.number}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                    Text("${numberTypeLabel(number)} · ${displayNumber(number.number)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                 }
                 Icon(Icons.Filled.Call, contentDescription = stringResource(R.string.keypad_call), tint = CallGreen, modifier = Modifier.size(28.dp))
             }

@@ -1,5 +1,6 @@
 package com.cardialer.app.ui.contacts
 
+import com.cardialer.app.ui.common.displayNumber
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -107,7 +108,7 @@ fun NumbersSheet(
                         Icon(Icons.Filled.Call, contentDescription = null, tint = Color.White, modifier = Modifier.size(28.dp))
                     }
                     Column(Modifier.weight(1f)) {
-                        Text(number.number, style = MaterialTheme.typography.titleLarge)
+                        Text(displayNumber(number.number), style = MaterialTheme.typography.titleLarge)
                         Text(
                             numberTypeLabel(number) + if (isDefault) " · " + stringResource(R.string.number_default) else "",
                             style = MaterialTheme.typography.bodyMedium,

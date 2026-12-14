@@ -1,5 +1,6 @@
 package com.cardialer.app.ui.contacts
 
+import com.cardialer.app.ui.common.displayNumber
 import android.Manifest
 import android.app.Activity
 import android.content.Context
@@ -265,7 +266,7 @@ private fun ContactItem(contact: Contact, onCall: (Contact) -> Unit, onShowNumbe
             Text(contact.displayName, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (number != null) {
                 Text(
-                    "${numberTypeLabel(number)} · ${number.number}",
+                    "${numberTypeLabel(number)} · ${displayNumber(number.number)}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,

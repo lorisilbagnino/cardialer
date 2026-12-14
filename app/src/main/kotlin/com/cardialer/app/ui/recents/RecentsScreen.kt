@@ -1,5 +1,6 @@
 package com.cardialer.app.ui.recents
 
+import com.cardialer.app.ui.common.displayNumber
 import android.Manifest
 import android.text.format.DateFormat
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -143,7 +144,7 @@ private fun RecentItem(row: RecentsRow.Item, onCall: () -> Unit, onLongPress: ()
     val context = LocalContext.current
     val e = row.entry
     val missed = e.direction == CallDirection.MISSED || e.direction == CallDirection.REJECTED
-    val name = row.contact?.displayName ?: e.name ?: e.number.ifEmpty { stringResource(R.string.call_unknown_number) }
+    val name = row.contact?.displayName ?: e.name ?: displayNumber(e.number).ifEmpty { stringResource(R.string.call_unknown_number) }
     Row(
         Modifier
             .fillMaxWidth()
@@ -180,7 +181,7 @@ private fun RecentItem(row: RecentsRow.Item, onCall: () -> Unit, onLongPress: ()
                 )
                 val time = DateFormat.getTimeFormat(context).format(Date(e.timestampMillis))
                 val detail = buildString {
-                    if (row.contact != null || e.name != null) append(e.number).append(" · ")
+                    if (row.contact != null || e.name != null) append(displayNumber(e.number)).append(" · ")
                     append(time)
                     if (e.durationSeconds > 0) append(" · ").append(formatDuration(e.durationSeconds))
                 }

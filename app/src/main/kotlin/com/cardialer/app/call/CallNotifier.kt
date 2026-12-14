@@ -1,5 +1,6 @@
 package com.cardialer.app.call
 
+import com.cardialer.app.ui.common.displayNumber
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -60,7 +61,7 @@ class CallNotifier @Inject constructor(
             // Avviso anche fuori dalla schermata di chiamata (es. canale senza stato visibile).
             controller.dialStatus.collect { status ->
                 val text = when (status) {
-                    is DialStatus.Retrying -> context.withAppLocale().getString(R.string.call_retrying, status.number)
+                    is DialStatus.Retrying -> context.withAppLocale().getString(R.string.call_retrying, displayNumber(status.number))
                     is DialStatus.Failed -> context.withAppLocale().getString(R.string.call_failed)
                     null -> return@collect
                 }
@@ -114,7 +115,7 @@ class CallNotifier @Inject constructor(
             Intent(context, InCallActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val title = call.state.name ?: call.state.number.ifEmpty { res.getString(R.string.call_unknown_number) }
+        val title = call.state.name ?: displayNumber(call.state.number).ifEmpty { res.getString(R.string.call_unknown_number) }
         val builder = NotificationCompat.Builder(context, if (headsUp) CHANNEL_INCOMING else CHANNEL_ONGOING)
             .setSmallIcon(R.drawable.ic_stat_call)
             .setContentTitle(title)

@@ -1,5 +1,6 @@
 package com.cardialer.app.call
 
+import com.cardialer.core.model.PhoneNumbers
 import android.content.Context
 import android.content.Intent
 import android.speech.tts.TextToSpeech
@@ -76,7 +77,7 @@ class CallAssistant @Inject constructor(
             val res = context.withAppLocale()
             val text = when {
                 name != null -> res.getString(R.string.announce_caller, name)
-                call.number.isNotBlank() -> res.getString(R.string.announce_number, call.number.toList().joinToString(" "))
+                call.number.isNotBlank() -> res.getString(R.string.announce_number, PhoneNumbers.international(call.number).toList().joinToString(" "))
                 else -> res.getString(R.string.announce_private)
             }
             speak(text)

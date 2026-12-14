@@ -1,5 +1,6 @@
 package com.cardialer.app.voice
 
+import com.cardialer.app.ui.common.displayNumber
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -111,7 +112,7 @@ private fun Confirm(u: VoiceUi.Confirm, onCall: () -> Unit, onCancel: () -> Unit
     ContactAvatar(contact, size = 128.dp)
     Text(contact.displayName, style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center, maxLines = 2)
     Text(
-        if (u.contact != null) "${numberTypeLabel(u.number)} · ${u.number.number}" else u.number.number,
+        if (u.contact != null) "${numberTypeLabel(u.number)} · ${displayNumber(u.number.number)}" else displayNumber(u.number.number),
         style = MaterialTheme.typography.titleLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -155,7 +156,7 @@ private fun Choose(u: VoiceUi.Choose, onPick: (Contact, PhoneNumber) -> Unit, on
                 ContactAvatar(c)
                 Column(Modifier.weight(1f)) {
                     Text(c.displayName, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text("${numberTypeLabel(n)} · ${n.number}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("${numberTypeLabel(n)} · ${displayNumber(n.number)}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Icon(Icons.Filled.Call, contentDescription = null, tint = CallGreen, modifier = Modifier.size(32.dp))
             }

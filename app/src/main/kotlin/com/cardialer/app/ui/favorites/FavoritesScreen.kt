@@ -1,5 +1,6 @@
 package com.cardialer.app.ui.favorites
 
+import com.cardialer.app.ui.common.displayNumber
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -309,7 +310,7 @@ private fun FavoritesList(
                         Text(fav.name, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         val number = fav.contact?.defaultNumber
                         Text(
-                            if (number != null) "${numberTypeLabel(number)} · ${number.number}" else fav.fallbackNumber,
+                            if (number != null) "${numberTypeLabel(number)} · ${displayNumber(number.number)}" else displayNumber(fav.fallbackNumber),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,

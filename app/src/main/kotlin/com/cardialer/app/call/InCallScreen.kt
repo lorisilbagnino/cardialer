@@ -1,5 +1,6 @@
 package com.cardialer.app.call
 
+import com.cardialer.app.ui.common.displayNumber
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -128,7 +129,7 @@ private fun CallInfo(state: CallState.Active?, contact: Contact?, ended: Boolean
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
     ) {
         val name = contact?.displayName ?: state?.name
-        val number = state?.number.orEmpty()
+        val number = displayNumber(state?.number.orEmpty())
         ContactAvatar(
             contact ?: Contact(id = number, displayName = name ?: number.ifEmpty { "?" }, numbers = emptyList(), source = DataSource.DEVICE),
             size = 128.dp,
@@ -153,7 +154,7 @@ private fun CallInfo(state: CallState.Active?, contact: Contact?, ended: Boolean
         )
         state?.let { RouteChip(it.route, it.accountLabel) }
         when (dialStatus) {
-            is DialStatus.Retrying -> Notice(stringResource(R.string.call_retrying, dialStatus.number))
+            is DialStatus.Retrying -> Notice(stringResource(R.string.call_retrying, displayNumber(dialStatus.number)))
             is DialStatus.Failed -> Notice(stringResource(R.string.call_failed))
             null -> Unit
         }

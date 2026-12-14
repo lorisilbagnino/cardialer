@@ -1,5 +1,6 @@
 package com.cardialer.app.call
 
+import com.cardialer.app.ui.common.displayNumber
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -73,7 +74,7 @@ fun CallBubble(overlay: CallOverlay) {
                     overlay.moveBy(amount.x, amount.y)
                 }
             }
-            val person = contact ?: Contact(state.number, state.name ?: state.number.ifEmpty { stringResource(R.string.call_unknown_number) }, emptyList(), DataSource.DEVICE)
+            val person = contact ?: Contact(state.number, state.name ?: displayNumber(state.number).ifEmpty { stringResource(R.string.call_unknown_number) }, emptyList(), DataSource.DEVICE)
             if (compact && !ringing) {
                 Column(
                     drag

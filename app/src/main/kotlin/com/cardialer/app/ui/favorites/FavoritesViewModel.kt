@@ -1,5 +1,6 @@
 package com.cardialer.app.ui.favorites
 
+import com.cardialer.app.ui.common.displayNumber
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cardialer.core.data.CallLogRepository
@@ -39,7 +40,7 @@ class FavoritesViewModel @Inject constructor(
         FrequentCalls.top(entries, System.currentTimeMillis()) { n -> favNumbers.any { PhoneNumbers.sameNumber(it, n) } }
             .map { f ->
                 val contact = contactsRepository.findByNumber(contacts, f.number)
-                FrequentItem(f.number, contact, contact?.displayName ?: f.name ?: f.number)
+                FrequentItem(f.number, contact, contact?.displayName ?: f.name ?: displayNumber(f.number))
             }
             .distinctBy { it.contact?.key ?: it.number }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())

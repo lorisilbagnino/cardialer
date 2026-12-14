@@ -41,10 +41,13 @@ private class FakeSim(private val ready: Boolean) : CallBackend {
 }
 
 class CallLogRepositoryTest {
-    private fun entry(id: String, source: DataSource, ts: Long) =
-        CallLogEntry(id, "333", null, CallDirection.MISSED, ts, 0, source)
+    private fun entry(id: String, source: DataSource, ts: Long, viaSim: Boolean = false) =
+        CallLogEntry(id, "333", null, CallDirection.MISSED, ts, 0, source, viaSim)
 
-    private val android = FakeLog(listOf(entry("old", DataSource.DEVICE, 1)), isBluetoothPhoneLog = false)
+    private val android = FakeLog(
+        listOf(entry("old", DataSource.DEVICE, 1), entry("sim", DataSource.DEVICE, 3, viaSim = true)),
+        isBluetoothPhoneLog = false,
+    )
     private val fyt = FakeLog(listOf(entry("phone", DataSource.BLUETOOTH_PHONE, 2)), isBluetoothPhoneLog = true)
 
     private fun ids(sources: Set<CallLogSource>, simReady: Boolean, mode: CallMode = CallMode.AUTO) = runBlocking {
@@ -57,12 +60,12 @@ class CallLogRepositoryTest {
     }
 
     @Test
-    fun androidLogShownWithSim() {
-        assertEquals(listOf("phone", "old"), ids(setOf(android, fyt), simReady = true))
+    fun onlySimCallsOfAndroidLogShownOnFytWithSim() {
+        assertEquals(listOf("sim", "phone"), ids(setOf(android, fyt), simReady = true))
     }
 
     @Test
     fun androidLogShownWithoutFyt() {
-        assertEquals(listOf("old"), ids(setOf(android), simReady = false))
+        assertEquals(listOf("sim", "old"), ids(setOf(android), simReady = false))
     }
 }

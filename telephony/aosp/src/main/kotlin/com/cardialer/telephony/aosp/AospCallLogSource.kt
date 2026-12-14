@@ -80,6 +80,7 @@ class AospCallLogSource @Inject constructor(
             buildList {
                 while (c.moveToNext()) {
                     val component = c.getString(6).orEmpty()
+                    val bluetooth = component.contains("bluetooth", ignoreCase = true)
                     add(
                         CallLogEntry(
                             id = c.getLong(0).toString(),
@@ -93,7 +94,8 @@ class AospCallLogSource @Inject constructor(
                             },
                             timestampMillis = c.getLong(4),
                             durationSeconds = c.getLong(5),
-                            source = if (component.contains("bluetooth", ignoreCase = true)) DataSource.BLUETOOTH_PHONE else DataSource.DEVICE,
+                            source = if (bluetooth) DataSource.BLUETOOTH_PHONE else DataSource.DEVICE,
+                            viaSim = !bluetooth && isTelephony(component),
                         ),
                     )
                 }
@@ -102,6 +104,10 @@ class AospCallLogSource @Inject constructor(
     }
 
     private companion object {
+        /** Account della SIM: com.android.phone/…TelephonyConnectionService (o simili dei produttori). */
+        fun isTelephony(component: String) =
+            component.startsWith("com.android.phone/") || component.contains("TelephonyConnectionService", ignoreCase = true)
+
         const val PERMISSION_POLL_MS = 2_000L
         const val MAX_ENTRIES = 500
     }

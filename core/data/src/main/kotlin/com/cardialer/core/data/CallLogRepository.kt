@@ -28,12 +28,13 @@ class CallLogRepository internal constructor(
     ) : this(sources, backends, settingsRepository.settings)
 
     /**
-     * Sulle autoradio FYT il registro del telefono arriva dal modulo Bluetooth; quello di Android,
-     * senza SIM, contiene solo voci vecchie o di altri sistemi e non va mostrato.
+     * Sulle autoradio FYT il registro del telefono arriva dal modulo Bluetooth. Quello di Android
+     * contiene anche voci vecchie scritte dal sistema o da altre app (spesso chiamate perse ferme
+     * a mesi prima): se ne tengono solo le chiamate fatte con la SIM dell'autoradio.
      */
-    private fun hideAndroidLog(): Boolean =
-        sources.any { it.isBluetoothPhoneLog && it.isAvailable() } &&
-            backends.none { it.id == BackendId.TELECOM_SIM && it.isAvailable() }
+    private fun fytLog(): Boolean = sources.any { it.isBluetoothPhoneLog && it.isAvailable() }
+
+    private fun simAvailable(): Boolean = backends.any { it.id == BackendId.TELECOM_SIM && it.isAvailable() }
 
     /** Voci di ogni sorgente, con la sorgente da cui vengono. */
     private val all: Flow<List<Pair<CallLogSource, List<CallLogEntry>>>> =
@@ -42,10 +43,16 @@ class CallLogRepository internal constructor(
 
     /** Registro della modalità scelta: del telefono Bluetooth, della SIM, o tutti e due. */
     val entries: Flow<List<CallLogEntry>> = combine(all, settingsFlow) { bySource, s ->
-        val hideAndroid = hideAndroidLog()
+        val fyt = fytLog()
+        val sim = fyt && simAvailable()
         bySource
-            .filter { (source, _) -> !hideAndroid || source.isBluetoothPhoneLog }
-            .flatMap { it.second }
+            .flatMap { (source, list) ->
+                when {
+                    !fyt || source.isBluetoothPhoneLog -> list
+                    sim -> list.filter { it.viaSim }
+                    else -> emptyList()
+                }
+            }
             .filter {
                 when (s.callMode) {
                     CallMode.AUTO -> true

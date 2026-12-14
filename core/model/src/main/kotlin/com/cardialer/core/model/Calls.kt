@@ -10,6 +10,8 @@ data class CallLogEntry(
     val timestampMillis: Long,
     val durationSeconds: Long,
     val source: DataSource,
+    /** Chiamata fatta con la SIM dell'autoradio (registro di Android, account della telefonia). */
+    val viaSim: Boolean = false,
 )
 
 /** Canale usato per la chiamata. */

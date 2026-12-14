@@ -3,6 +3,7 @@ package com.cardialer.telephony.fyt
 import com.cardialer.core.model.CallEnd
 import com.cardialer.core.model.CallRoute
 import com.cardialer.core.model.CallState
+import com.cardialer.core.model.PhoneNumbers
 import com.cardialer.telephony.api.BackendId
 import com.cardialer.telephony.api.CallBackend
 import com.cardialer.telephony.fyt.FytProtocol.PhoneState
@@ -48,6 +49,7 @@ class FytCallBackend @Inject constructor(
     private var sawOutgoing = false
     private var hangupRequested = false
     private var audioOnPhone = false
+    private var endedAt = 0L
 
     override val observesCalls: Boolean get() = phoneState != null
 
@@ -62,8 +64,11 @@ class FytCallBackend @Inject constructor(
                         publish()
                     }
                     FytProtocol.U_CALL_NUMBER -> {
-                        number = FytProtocol.callNumber(u.strings)
-                        publish()
+                        val new = FytProtocol.callNumber(u.strings)
+                        if (acceptNumber(new)) {
+                            number = new
+                            publish()
+                        }
                     }
                 }
             }
@@ -72,6 +77,23 @@ class FytCallBackend @Inject constructor(
 
     override fun isAvailable(): Boolean =
         toolkit.connected.value && phoneState != null && phoneState != PhoneState.DISCONNECTED && phoneState != PhoneState.CONNECTING
+
+    /**
+     * Alla fine della chiamata alcuni moduli rimandano il numero in un altro formato o con altri
+     * dati ("00…"), e la schermata mostrerebbe per un attimo un contatto sconosciuto: il numero
+     * resta quello della chiamata finché non ne inizia un'altra.
+     */
+    private fun acceptNumber(new: String): Boolean {
+        if (new.isEmpty() || new == number) return false
+        val s = phoneState
+        return when {
+            number.isEmpty() -> s in CALL_STATES || System.currentTimeMillis() - endedAt > AFTER_END_MS
+            // Una nuova chiamata (in arrivo o in uscita) può cambiare numero; quella in corso no.
+            s == PhoneState.RINGING || s == PhoneState.DIALING -> !PhoneNumbers.sameNumber(new, number)
+            s in CALL_STATES -> false
+            else -> true
+        }
+    }
 
     private fun onPhoneState(new: PhoneState) {
         val old = phoneState
@@ -98,6 +120,7 @@ class FytCallBackend @Inject constructor(
                 ),
             )
             number = ""
+            endedAt = System.currentTimeMillis()
             audioOnPhone = false
             dialedNumber = null
             connectedAt = null
@@ -161,5 +184,6 @@ class FytCallBackend @Inject constructor(
     private companion object {
         val CALL_STATES = setOf(PhoneState.DIALING, PhoneState.RINGING, PhoneState.ACTIVE)
         const val QUICK_FAILURE_MS = 5_000L
+        const val AFTER_END_MS = 3_000L
     }
 }

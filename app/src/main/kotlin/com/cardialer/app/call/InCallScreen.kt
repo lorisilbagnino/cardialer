@@ -77,7 +77,11 @@ fun InCallScreen(viewModel: InCallViewModel) {
     val dialStatus by viewModel.dialStatus.collectAsStateWithLifecycle()
     // Mantiene l'ultimo stato visibile mentre la schermata si chiude.
     var last by remember { mutableStateOf<CallState.Active?>(null) }
-    ui.call?.state?.let { last = it }
+    var lastContact by remember { mutableStateOf<Contact?>(null) }
+    ui.call?.state?.let {
+        last = it
+        lastContact = ui.contact
+    }
     val state = last
     val ended = ui.call == null
     var showKeypad by rememberSaveable { mutableStateOf(false) }
@@ -87,7 +91,7 @@ fun InCallScreen(viewModel: InCallViewModel) {
         BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(24.dp)) {
             val landscape = maxWidth > maxHeight
             val info = @Composable { modifier: Modifier ->
-                CallInfo(state, ui.contact, ended, dialStatus, modifier)
+                CallInfo(state, lastContact, ended, dialStatus, modifier)
             }
             val controls = @Composable { modifier: Modifier ->
                 Box(modifier) {

@@ -21,6 +21,7 @@ class DeviceStatusViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val controller: CallController,
     val fyt: FytToolkit,
+    private val fytSync: com.cardialer.telephony.fyt.FytPhoneSync,
     val audio: AudioControl,
 ) : ViewModel() {
 
@@ -36,5 +37,8 @@ class DeviceStatusViewModel @Inject constructor(
 
     fun phoneAccounts(): List<String> = PhoneAccounts.describe(context)
 
-    fun downloadFytPhonebook() = fyt.cmd(FytProtocol.C_DOWNLOAD_PHONEBOOK)
+    fun downloadFytPhonebook() = fytSync.refresh()
+
+    /** Riepilogo dell'ultimo download, in testa al registro inviato. */
+    fun fytSyncReport(): String = fytSync.report()
 }

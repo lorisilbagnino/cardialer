@@ -1,5 +1,8 @@
 package com.cardialer.app.ui.settings
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.FilledTonalButton
 import androidx.annotation.StringRes
 import androidx.activity.compose.BackHandler
 import com.cardialer.app.update.UpdatesCard
@@ -144,10 +147,12 @@ fun SettingsScreen(
                             ThemeMode.LIGHT to R.string.theme_light,
                             ThemeMode.DARK to R.string.theme_dark,
                             ThemeMode.HEADLIGHTS to R.string.theme_headlights,
+                            ThemeMode.SUN to R.string.theme_sun,
                         ),
                         settings.themeMode,
                         viewModel::setThemeMode,
                     )
+                    if (settings.themeMode == ThemeMode.SUN) SunThemeInfo()
                     if (settings.themeMode == ThemeMode.HEADLIGHTS) {
                         val headlights by viewModel.headlightsOn.collectAsStateWithLifecycle()
                         Text(
@@ -175,6 +180,12 @@ fun SettingsScreen(
                         viewModel::setFavoritesLayout,
                     )
                     SwitchRow(R.string.favorites_show_frequent, settings.showFrequent) { viewModel.setShowFrequent(it) }
+                    SwitchRow(R.string.favorites_per_phone, settings.favoritesPerPhone) { viewModel.setFavoritesPerPhone(it) }
+                    Text(
+                        stringResource(R.string.favorites_per_phone_hint),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
 
@@ -382,5 +393,26 @@ private fun InfoRow(@StringRes label: Int, value: String) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(stringResource(label), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(0.4f))
         Text(value, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(0.6f))
+    }
+}
+
+/** Stato del tema "Tramonto" e richiesta della posizione, se manca. */
+@Composable
+private fun SunThemeInfo() {
+    val context = LocalContext.current
+    var granted by remember { mutableStateOf(com.cardialer.app.ui.theme.SunLocation.hasPermission(context)) }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted = it }
+    val night = com.cardialer.app.ui.theme.rememberSunNight()
+    Text(
+        stringResource(if (night) R.string.theme_sun_now_dark else R.string.theme_sun_now_light),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    if (!granted) {
+        Text(stringResource(R.string.theme_sun_location), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        FilledTonalButton(
+            onClick = { permission.launch(android.Manifest.permission.ACCESS_COARSE_LOCATION) },
+            modifier = Modifier.heightIn(min = 56.dp),
+        ) { Text(stringResource(R.string.theme_sun_allow)) }
     }
 }

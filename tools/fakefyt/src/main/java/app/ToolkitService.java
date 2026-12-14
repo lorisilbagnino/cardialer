@@ -52,6 +52,9 @@ public class ToolkitService extends Service {
         }
     }
 
+    /** Scenario del download simulato: null = normale, "stale" = perse ferme a settembre. */
+    public static volatile String SCENARIO = null;
+
     /** Come il chip: voci di rubrica (stato 2), poi registro chiamate (stato 4), poi fine (1). */
     static void simulateDownload() {
         String[][] book = {{"Mario Rossi", "3331234567"}, {"Anna Ferrari", "+393394455667"}, {"Officina", "0301234567"}};
@@ -62,6 +65,15 @@ public class ToolkitService extends Service {
         String now = new java.text.SimpleDateFormat("yyyy/MM/dd HH:mm:ss", java.util.Locale.ROOT).format(new java.util.Date());
         String earlier = new java.text.SimpleDateFormat("yyyy/MM/dd HH:mm:ss", java.util.Locale.ROOT).format(new java.util.Date(System.currentTimeMillis() - 3_600_000L));
         Object[][] log = {{3, "Mario Rossi", "3331234567", now}, {1, "", "0301234567", earlier}, {2, "Anna Ferrari", "+393394455667", earlier}};
+        if ("stale".equals(SCENARIO)) {
+            // Registro lungo con le perse ferme a settembre (il caso dell'ATOTO).
+            java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy/MM/dd HH:mm:ss", java.util.Locale.ROOT);
+            log = new Object[31][];
+            for (int i = 0; i < 30; i++) {
+                log[i] = new Object[]{i % 2 + 1, "Anna Ferrari", "+393394455667", f.format(new java.util.Date(System.currentTimeMillis() - i * 7_200_000L))};
+            }
+            log[30] = new Object[]{3, "Mario Rossi", "3331234567", "2026/09/10 18:30:00"};
+        }
         for (Object[] e : log) {
             sendOnce(2, 29, new int[]{4}, null);
             sendOnce(2, 35, new int[]{(Integer) e[0]}, new String[]{(String) e[1], (String) e[2], (String) e[3]});

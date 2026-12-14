@@ -10,6 +10,8 @@ enum class ThemeMode {
     DARK,
     /** Scuro con i fari accesi, chiaro con i fari spenti (se l'autoradio lo comunica). */
     HEADLIGHTS,
+    /** Scuro dal tramonto all'alba, calcolati dalla posizione. */
+    SUN,
 }
 
 enum class FavoritesLayout { LIST, GRID }
@@ -50,6 +52,8 @@ data class AppSettings(
     val ringtoneUri: String? = null,
     /** Sezione "Frequenti" nei preferiti, ricavata dal registro chiamate. */
     val showFrequent: Boolean = true,
+    /** Preferiti separati per ogni telefono collegato (auto usata da più persone). */
+    val favoritesPerPhone: Boolean = false,
     /** Chiamata vocale: conferma a voce e chiamata automatica dopo il conto alla rovescia. */
     val voiceDialSpeech: Boolean = true,
     val voiceDialAutoCall: Boolean = true,

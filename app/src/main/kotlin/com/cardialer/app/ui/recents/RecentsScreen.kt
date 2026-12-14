@@ -4,6 +4,7 @@ import com.cardialer.app.ui.common.displayNumber
 import android.Manifest
 import android.text.format.DateFormat
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -77,9 +78,12 @@ private fun Recents(modifier: Modifier, viewModel: RecentsViewModel) {
     val ui by viewModel.ui.collectAsStateWithLifecycle()
     val filter by viewModel.filter.collectAsStateWithLifecycle()
     var sheet by remember { mutableStateOf<Contact?>(null) }
+    var save by remember { mutableStateOf<RecentsRow.Item?>(null) }
+    val sync by viewModel.sync.collectAsStateWithLifecycle()
 
     Column(modifier.fillMaxSize().padding(start = 16.dp, top = 16.dp, end = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             listOf(
                 RecentsFilter.ALL to R.string.recents_all,
                 RecentsFilter.MISSED to R.string.recents_missed,
@@ -92,6 +96,12 @@ private fun Recents(modifier: Modifier, viewModel: RecentsViewModel) {
                     label = { Text(stringResource(label), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(vertical = 12.dp, horizontal = 4.dp)) },
                 )
             }
+        }
+            SyncButton(sync, onRefresh = viewModel::syncNow)
+        }
+        sync?.let { state ->
+            SyncStatusLine(state)
+            SyncProblemBanner(state, report = viewModel::syncReport, onDismiss = viewModel::dismissSyncProblem)
         }
         if (!ui.loading && ui.rows.isEmpty()) {
             Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)) {
@@ -108,11 +118,27 @@ private fun Recents(modifier: Modifier, viewModel: RecentsViewModel) {
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 4.dp),
                         )
-                        is RecentsRow.Item -> RecentItem(row, onCall = { placeCall(context, row.entry.number) }, onLongPress = { sheet = row.contact })
+                        is RecentsRow.Item -> RecentItem(
+                            row,
+                            onCall = { placeCall(context, row.entry.number) },
+                            onLongPress = { if (row.contact != null) sheet = row.contact else if (row.entry.number.isNotBlank()) save = row },
+                        )
                     }
                 }
             }
         }
+    }
+
+    save?.let { row ->
+        SaveContactDialog(
+            number = row.entry.number,
+            suggestedName = row.name.orEmpty(),
+            onDismiss = { save = null },
+            onSave = { name ->
+                save = null
+                viewModel.saveContact(context.applicationContext, name, row.entry.number)
+            },
+        )
     }
 
     sheet?.let { c ->
@@ -144,26 +170,30 @@ private fun RecentItem(row: RecentsRow.Item, onCall: () -> Unit, onLongPress: ()
     val context = LocalContext.current
     val e = row.entry
     val missed = e.direction == CallDirection.MISSED || e.direction == CallDirection.REJECTED
-    val name = row.contact?.displayName ?: e.name ?: displayNumber(e.number).ifEmpty { stringResource(R.string.call_unknown_number) }
+    val name = row.name ?: displayNumber(e.number).ifEmpty { stringResource(R.string.call_unknown_number) }
     Row(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 80.dp)
             .clip(RoundedCornerShape(16.dp))
-            .combinedClickable(role = Role.Button, onClick = onCall, onLongClick = if (row.contact != null) onLongPress else null)
+            .combinedClickable(role = Role.Button, onClick = onCall, onLongClick = if (e.number.isNotBlank()) onLongPress else null)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         ContactAvatar(row.contact ?: Contact(e.number, name, emptyList(), DataSource.DEVICE))
         Column(Modifier.weight(1f)) {
-            Text(
-                if (row.count > 1) "$name (${row.count})" else name,
-                style = MaterialTheme.typography.titleLarge,
-                color = if (missed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    name,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = if (missed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                if (row.count > 1) CountBadge(row.count, missed)
+            }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Icon(
                     when (e.direction) {
@@ -181,7 +211,7 @@ private fun RecentItem(row: RecentsRow.Item, onCall: () -> Unit, onLongPress: ()
                 )
                 val time = DateFormat.getTimeFormat(context).format(Date(e.timestampMillis))
                 val detail = buildString {
-                    if (row.contact != null || e.name != null) append(displayNumber(e.number)).append(" · ")
+                    if (row.name != null) append(displayNumber(e.number)).append(" · ")
                     append(time)
                     if (e.durationSeconds > 0) append(" · ").append(formatDuration(e.durationSeconds))
                 }
@@ -189,4 +219,19 @@ private fun RecentItem(row: RecentsRow.Item, onCall: () -> Unit, onLongPress: ()
             }
         }
     }
+}
+
+/** Numero di chiamate raggruppate nella riga (×3). */
+@Composable
+private fun CountBadge(count: Int, missed: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    Text(
+        "×$count",
+        style = MaterialTheme.typography.titleMedium,
+        color = if (missed) colors.onError else colors.onSecondaryContainer,
+        modifier = Modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(if (missed) colors.error else colors.secondaryContainer)
+            .padding(horizontal = 10.dp, vertical = 2.dp),
+    )
 }

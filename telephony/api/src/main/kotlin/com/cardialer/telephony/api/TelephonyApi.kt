@@ -109,3 +109,47 @@ interface VehicleSignals {
     /** Pressioni del tasto vocale del volante, se l'autoradio le comunica. */
     val voiceKeyPresses: Flow<Unit> get() = kotlinx.coroutines.flow.emptyFlow()
 }
+
+/** Fase del download di rubrica e registro dal telefono Bluetooth. */
+enum class SyncPhase { IDLE, REQUESTED, CONTACTS, CALL_LOG }
+
+/** Anomalie del download che conviene segnalare (vedi [PhoneSync.report]). */
+enum class SyncProblem {
+    /** Richiesto l'aggiornamento ma il modulo non ha risposto. */
+    NO_RESPONSE,
+    /** Rubrica scaricata ma nessuna voce del registro chiamate. */
+    EMPTY_CALL_LOG,
+    /** Voci del registro con un tipo che l'app non conosce. */
+    UNKNOWN_CALL_TYPES,
+    /** Chiamate perse assenti o molto più vecchie delle altre. */
+    MISSED_CALLS_STALE,
+}
+
+data class PhoneSyncState(
+    val phase: SyncPhase = SyncPhase.IDLE,
+    /** Voci ricevute nella fase in corso. */
+    val received: Int = 0,
+    /** Voci dell'ultimo download completo (`null` se non ancora fatto). */
+    val contacts: Int? = null,
+    val calls: Int? = null,
+    val lastSyncMillis: Long? = null,
+    /** Nome del telefono collegato, se il modulo lo comunica. */
+    val phoneName: String? = null,
+    val connected: Boolean = false,
+    val problem: SyncProblem? = null,
+    /** Chiamata persa più recente nel registro scaricato (per spiegare [SyncProblem.MISSED_CALLS_STALE]). */
+    val newestMissedMillis: Long? = null,
+)
+
+/**
+ * Download di rubrica e registro dal telefono Bluetooth, quando l'autoradio lo gestisce da sé
+ * (modulo FYT): stato, aggiornamento manuale e diagnostica.
+ */
+interface PhoneSync {
+    val state: StateFlow<PhoneSyncState>
+    fun isAvailable(): Boolean
+    fun refresh()
+    fun dismissProblem()
+    /** Riepilogo per la diagnostica, senza nomi né numeri. */
+    fun report(): String
+}

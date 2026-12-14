@@ -11,6 +11,8 @@ import com.cardialer.core.model.CallLogEntry
 import com.cardialer.core.model.Contact
 import com.cardialer.core.model.PhoneNumbers
 import dagger.hilt.android.lifecycle.HiltViewModel
+import com.cardialer.telephony.api.PhoneSync
+import com.cardialer.telephony.api.PhoneSyncState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -33,8 +35,15 @@ sealed interface RecentsRow {
         override val key get() = "d:$date"
     }
 
-    /** Chiamate consecutive allo stesso numero e nella stessa direzione, raggruppate. */
-    data class Item(val entry: CallLogEntry, val contact: Contact?, val count: Int) : RecentsRow {
+    /**
+     * Chiamate consecutive allo stesso numero e nella stessa direzione, raggruppate; le perse
+     * dello stesso numero nello stesso giorno si raggruppano anche se non consecutive, finché non
+     * c'è stata una telefonata con quel numero. [logName] è il nome che il registro del telefono
+     * dà al numero, se non è in rubrica.
+     */
+    data class Item(val entry: CallLogEntry, val contact: Contact?, val count: Int, val logName: String? = null) : RecentsRow {
+        val name: String? get() = contact?.displayName ?: entry.name ?: logName
+
         override val key get() = "c:${entry.source}:${entry.id}"
     }
 }
@@ -46,6 +55,7 @@ class RecentsViewModel @Inject constructor(
     private val callLog: CallLogRepository,
     contacts: ContactsRepository,
     private val settings: SettingsRepository,
+    phoneSyncs: Set<@JvmSuppressWildcards PhoneSync>,
 ) : ViewModel() {
     /** Azzera il contatore delle perse. */
     fun markSeen() {
@@ -56,38 +66,83 @@ class RecentsViewModel @Inject constructor(
     val filter: StateFlow<RecentsFilter> = _filter.asStateFlow()
 
     val ui: StateFlow<RecentsUi> = combine(callLog.entries, contacts.contacts, _filter) { entries, all, filter ->
-        val zone = ZoneId.systemDefault()
-        val rows = mutableListOf<RecentsRow>()
-        var day: LocalDate? = null
-        var last: RecentsRow.Item? = null
-        entries.filter { it.matches(filter) }.forEach { e ->
-            val date = Instant.ofEpochMilli(e.timestampMillis).atZone(zone).toLocalDate()
-            if (date != day) {
-                day = date
-                last = null
-                rows += RecentsRow.Day(date)
-            }
-            val prev = last
-            if (prev != null && prev.entry.direction == e.direction && PhoneNumbers.sameNumber(prev.entry.number, e.number)) {
-                val merged = prev.copy(count = prev.count + 1)
-                rows[rows.lastIndex] = merged
-                last = merged
-            } else {
-                val item = RecentsRow.Item(e, contacts.findByNumber(all, e.number), 1)
-                rows += item
-                last = item
-            }
-        }
-        RecentsUi(loading = false, rows = rows)
+        RecentsUi(loading = false, rows = group(entries.filter { it.matches(filter) }, entries) { contacts.findByNumber(all, it) })
     }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RecentsUi())
+
+    private val syncs = phoneSyncs.toList()
+
+    /** Download dal telefono (autoradio FYT); `null` se l'autoradio non lo gestisce. */
+    val sync: StateFlow<PhoneSyncState?> =
+        (syncs.firstOrNull { it.isAvailable() }?.state ?: MutableStateFlow(null))
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun syncNow() {
+        syncs.filter { it.isAvailable() }.forEach { it.refresh() }
+        callLog.refresh()
+    }
+
+    fun dismissSyncProblem() = syncs.forEach { it.dismissProblem() }
+
+    fun syncReport(): String = syncs.filter { it.isAvailable() }.joinToString("\n") { it.report() }
+
+    companion object {
+        /** Raggruppa le voci (già ordinate dalla più recente) per giorno; vedi [RecentsRow.Item]. */
+        fun group(entries: List<CallLogEntry>, allEntries: List<CallLogEntry>, contactOf: (String) -> Contact?): List<RecentsRow> {
+            val zone = ZoneId.systemDefault()
+            val logNames = allEntries.asReversed().asSequence()
+                .filter { !it.name.isNullOrBlank() && PhoneNumbers.matchKey(it.number).isNotEmpty() }
+                .associate { PhoneNumbers.matchKey(it.number) to it.name!! }
+            val rows = mutableListOf<RecentsRow>()
+            var day: LocalDate? = null
+            var last: RecentsRow.Item? = null
+            val openMissed = mutableMapOf<String, Int>()
+            entries.forEach { e ->
+                val date = Instant.ofEpochMilli(e.timestampMillis).atZone(zone).toLocalDate()
+                if (date != day) {
+                    day = date
+                    last = null
+                    openMissed.clear()
+                    rows += RecentsRow.Day(date)
+                }
+                val key = PhoneNumbers.matchKey(e.number)
+                val missed = e.direction == CallDirection.MISSED
+                val prev = last
+                val missedIndex = if (missed && key.isNotEmpty()) openMissed[key] else null
+                when {
+                    missedIndex != null -> {
+                        val item = rows[missedIndex] as RecentsRow.Item
+                        rows[missedIndex] = item.copy(count = item.count + 1)
+                        if (prev === item) last = rows[missedIndex] as RecentsRow.Item
+                    }
+                    prev != null && prev.entry.direction == e.direction && PhoneNumbers.sameNumber(prev.entry.number, e.number) -> {
+                        val merged = prev.copy(count = prev.count + 1)
+                        rows[rows.lastIndex] = merged
+                        last = merged
+                    }
+                    else -> {
+                        val item = RecentsRow.Item(e, contactOf(e.number), 1, logNames[key])
+                        rows += item
+                        last = item
+                        if (missed && key.isNotEmpty()) openMissed[key] = rows.lastIndex
+                    }
+                }
+                // Una telefonata con quel numero chiude il gruppo delle perse: le precedenti restano a parte.
+                if (!missed && key.isNotEmpty()) openMissed.remove(key)
+            }
+            return rows
+        }
+    }
 
     fun setFilter(f: RecentsFilter) {
         _filter.value = f
     }
 
     fun refresh() = callLog.refresh()
+
+    fun saveContact(context: android.content.Context, name: String, number: String) =
+        viewModelScope.launch(Dispatchers.IO) { com.cardialer.app.ui.common.LocalContacts.insert(context, name, PhoneNumbers.international(number)) }
 
     private fun CallLogEntry.matches(f: RecentsFilter) = when (f) {
         RecentsFilter.ALL -> true

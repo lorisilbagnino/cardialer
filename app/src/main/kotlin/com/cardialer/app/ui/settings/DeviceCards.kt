@@ -189,7 +189,7 @@ fun FytDiagnosticsPage(vm: DeviceStatusViewModel, onBack: () -> Unit) {
             ) { Text(stringResource(R.string.fyt_copy_log)) }
             FilledTonalButton(
                 onClick = {
-                    val (uri, omitted) = GitHubIssue.logUri(context, "Diagnostica FYT", log)
+                    val (uri, omitted) = GitHubIssue.logUri(context, "Diagnostica FYT", log, summary = vm.fytSyncReport())
                     if (omitted > 0) {
                         Toast.makeText(context, context.getString(R.string.fyt_send_trimmed, omitted), Toast.LENGTH_LONG).show()
                     }

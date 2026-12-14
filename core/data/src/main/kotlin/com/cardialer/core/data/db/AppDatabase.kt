@@ -1,5 +1,6 @@
 package com.cardialer.core.data.db
 
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
@@ -32,12 +33,15 @@ interface ContactPrefsDao {
  * Preferito. Oltre alla chiave tiene nome e numero: se il telefono Bluetooth non è collegato
  * (rubrica vuota) il preferito resta visibile e chiamabile.
  */
-@Entity(tableName = "favorites")
+@Entity(tableName = "favorites", primaryKeys = ["contactKey", "phone"])
 data class FavoriteEntity(
-    @PrimaryKey val contactKey: String,
+    val contactKey: String,
     val displayName: String,
     val number: String,
     val position: Int,
+    /** Telefono a cui appartiene il preferito; "" = in comune a tutti. */
+    @ColumnInfo(defaultValue = "")
+    val phone: String = "",
 )
 
 @Dao
@@ -57,6 +61,9 @@ interface FavoritesDao {
     @Query("DELETE FROM favorites WHERE contactKey = :key")
     suspend fun delete(key: String)
 
+    @Query("DELETE FROM favorites WHERE contactKey = :key AND phone IN (:phones)")
+    suspend fun delete(key: String, phones: List<String>)
+
     @Query("UPDATE favorites SET position = :position WHERE contactKey = :key")
     suspend fun setPosition(key: String, position: Int)
 
@@ -64,12 +71,28 @@ interface FavoritesDao {
     suspend fun reorder(keys: List<String>) = keys.forEachIndexed { i, key -> setPosition(key, i) }
 }
 
-@Database(entities = [ContactPrefsEntity::class, FavoriteEntity::class], version = 2)
+@Database(entities = [ContactPrefsEntity::class, FavoriteEntity::class], version = 3)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun contactPrefsDao(): ContactPrefsDao
     abstract fun favoritesDao(): FavoritesDao
 
     companion object {
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `favorites_new` (`contactKey` TEXT NOT NULL, `displayName` TEXT NOT NULL, " +
+                        "`number` TEXT NOT NULL, `position` INTEGER NOT NULL, `phone` TEXT NOT NULL DEFAULT '', " +
+                        "PRIMARY KEY(`contactKey`, `phone`))",
+                )
+                db.execSQL(
+                    "INSERT INTO `favorites_new` (`contactKey`, `displayName`, `number`, `position`, `phone`) " +
+                        "SELECT `contactKey`, `displayName`, `number`, `position`, '' FROM `favorites`",
+                )
+                db.execSQL("DROP TABLE `favorites`")
+                db.execSQL("ALTER TABLE `favorites_new` RENAME TO `favorites`")
+            }
+        }
+
         val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(

@@ -105,6 +105,7 @@ class MainViewModel @Inject constructor(
     fun setOwnRingtone(enabled: Boolean) = update { setOwnRingtone(enabled) }
     fun setRingtoneUri(uri: String?) = update { setRingtoneUri(uri) }
     fun setShowFrequent(enabled: Boolean) = update { setShowFrequent(enabled) }
+    fun setFavoritesPerPhone(enabled: Boolean) = update { setFavoritesPerPhone(enabled) }
     fun setVoiceDialSpeech(enabled: Boolean) = update { setVoiceDialSpeech(enabled) }
     fun setVoiceDialAutoCall(enabled: Boolean) = update { setVoiceDialAutoCall(enabled) }
     fun setAnnounceCaller(enabled: Boolean) = update { setAnnounceCaller(enabled) }

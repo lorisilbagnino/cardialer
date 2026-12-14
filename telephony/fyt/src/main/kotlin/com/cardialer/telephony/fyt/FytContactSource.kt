@@ -31,6 +31,7 @@ import javax.inject.Singleton
 class FytContactSource @Inject constructor(
     @ApplicationContext context: Context,
     private val toolkit: FytToolkit,
+    private val sync: FytPhoneSync,
 ) : ContactSource {
     // Un solo thread: le voci e il salvataggio a tempo non si sovrappongono.
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -57,7 +58,7 @@ class FytContactSource @Inject constructor(
     override fun isAvailable() = toolkit.isPresent
 
     override fun refresh() {
-        if (toolkit.isPresent) toolkit.cmd(FytProtocol.C_DOWNLOAD_PHONEBOOK)
+        sync.refresh()
     }
 
     /**

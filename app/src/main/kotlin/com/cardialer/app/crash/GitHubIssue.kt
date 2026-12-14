@@ -43,8 +43,9 @@ object GitHubIssue {
      * Registro diagnostico: intestazione col dispositivo, poi le righe più recenti che ci stanno.
      * Restituisce l'indirizzo e quante righe sono rimaste fuori.
      */
-    fun logUri(context: Context, title: String, lines: List<String>): Pair<Uri, Int> {
-        val header = "CarDialer ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})\n" + CrashReporter.deviceInfo(context)
+    fun logUri(context: Context, title: String, lines: List<String>, summary: String = ""): Pair<Uri, Int> {
+        val header = "CarDialer ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})\n" + CrashReporter.deviceInfo(context) +
+            if (summary.isNotBlank()) "\n" + summary.trimEnd() else ""
         var omitted = 0
         val uri = uri(repo(context), title) { max ->
             var budget = max - header.length - 2

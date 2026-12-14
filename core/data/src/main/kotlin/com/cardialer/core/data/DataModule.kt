@@ -8,6 +8,7 @@ import com.cardialer.core.data.db.FavoritesDao
 import com.cardialer.telephony.api.CallBackend
 import com.cardialer.telephony.api.CallLogSource
 import com.cardialer.telephony.api.ContactSource
+import com.cardialer.telephony.api.PhoneSync
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -23,7 +24,7 @@ object DataModule {
     @Singleton
     fun database(@ApplicationContext context: Context): AppDatabase =
         Room.databaseBuilder(context, AppDatabase::class.java, "cardialer.db")
-            .addMigrations(AppDatabase.MIGRATION_1_2)
+            .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3)
             .build()
 
     @Provides
@@ -45,4 +46,7 @@ interface DataBindings {
 
     @Multibinds
     fun callBackends(): Set<CallBackend>
+
+    @Multibinds
+    fun phoneSyncs(): Set<PhoneSync>
 }

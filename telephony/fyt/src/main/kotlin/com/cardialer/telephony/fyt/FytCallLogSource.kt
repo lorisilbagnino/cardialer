@@ -28,6 +28,7 @@ class FytCallLogSource @Inject constructor(
     @ApplicationContext context: Context,
     private val toolkit: FytToolkit,
     calls: FytCallBackend,
+    private val sync: FytPhoneSync,
 ) : CallLogSource {
     @OptIn(ExperimentalCoroutinesApi::class)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
@@ -67,7 +68,7 @@ class FytCallLogSource @Inject constructor(
 
     /** Il modulo scarica il registro dopo la rubrica. */
     override fun refresh() {
-        if (toolkit.isPresent) toolkit.cmd(FytProtocol.C_DOWNLOAD_PHONEBOOK)
+        sync.refresh()
     }
 
     private fun onEntry(type: Int?, strings: List<String>) {

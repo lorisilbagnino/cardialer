@@ -55,6 +55,7 @@ class SettingsRepository @Inject constructor(
             ownRingtone = p[OWN_RINGTONE] ?: defaults.ownRingtone,
             ringtoneUri = p[RINGTONE_URI]?.takeIf { it.isNotEmpty() },
             showFrequent = p[SHOW_FREQUENT] ?: defaults.showFrequent,
+            favoritesPerPhone = p[FAVORITES_PER_PHONE] ?: defaults.favoritesPerPhone,
             voiceDialSpeech = p[VOICE_SPEECH] ?: defaults.voiceDialSpeech,
             voiceDialAutoCall = p[VOICE_AUTO_CALL] ?: defaults.voiceDialAutoCall,
             announceCaller = p[ANNOUNCE_CALLER] ?: defaults.announceCaller,
@@ -94,6 +95,7 @@ class SettingsRepository @Inject constructor(
     suspend fun setOwnRingtone(enabled: Boolean) = edit { it[OWN_RINGTONE] = enabled }
     suspend fun setRingtoneUri(uri: String?) = edit { it[RINGTONE_URI] = uri.orEmpty() }
     suspend fun setShowFrequent(enabled: Boolean) = edit { it[SHOW_FREQUENT] = enabled }
+    suspend fun setFavoritesPerPhone(enabled: Boolean) = edit { it[FAVORITES_PER_PHONE] = enabled }
     suspend fun setVoiceDialSpeech(enabled: Boolean) = edit { it[VOICE_SPEECH] = enabled }
     suspend fun setVoiceDialAutoCall(enabled: Boolean) = edit { it[VOICE_AUTO_CALL] = enabled }
 
@@ -131,6 +133,7 @@ class SettingsRepository @Inject constructor(
         val OWN_RINGTONE = booleanPreferencesKey("own_ringtone")
         val RINGTONE_URI = stringPreferencesKey("ringtone_uri")
         val SHOW_FREQUENT = booleanPreferencesKey("show_frequent")
+        val FAVORITES_PER_PHONE = booleanPreferencesKey("favorites_per_phone")
         val VOICE_SPEECH = booleanPreferencesKey("voice_speech")
         val VOICE_AUTO_CALL = booleanPreferencesKey("voice_auto_call")
         val ANNOUNCE_CALLER = booleanPreferencesKey("announce_caller")

@@ -44,13 +44,15 @@ Se l'app si chiude per un errore compare una schermata con il dettaglio:
 - **Invia su GitHub** apre nel browser dell'autoradio una nuova issue già compilata (serve essere entrati in GitHub nel browser): basta *Submit new issue*;
 - in alternativa si inquadra il **codice QR** con il telefono, oppure si usa *Condividi* / *Copia*.
 
+Sulle autoradio FYT la schermata *Recenti* mostra lo stato del download di rubrica e registro dal telefono (pulsante *Aggiorna*). Se il registro scaricato sembra sbagliato (nessuna risposta dal modulo, tipi di chiamata sconosciuti, chiamate perse assenti o ferme a mesi prima) compare un avviso con **Invia diagnostica**: l'issue contiene solo conteggi e date per tipo di chiamata, senza nomi né numeri.
+
 Le build di release sono offuscate: per leggere lo stack trace serve la mappa della versione (`app/build/outputs/mapping/release/mapping.txt`, da conservare per ogni release) e `retrace`.
 
 ## Primo controllo su autoradio FYT/ATOTO
 
 In *Impostazioni › Canali di chiamata rilevati* deve comparire "Telefono Bluetooth (modulo FYT/ATOTO)". Poi apri *Diagnostica FYT*: per ogni prova (chiamata fatta, chiamata ricevuta, "Scarica rubrica") tocca *Svuota*, fai la prova e tocca *Invia su GitHub*. Serve a tarare il protocollo (`telephony/fyt/.../FytProtocol.kt`), ricavato in parte da log pubblici.
 
-Per provare senza autoradio: `tools/fakefyt` è un finto servizio `com.syu.ms` da installare sull'emulatore; i valori si cambiano con `adb shell am broadcast -n com.syu.ms/.SetValue -a com.syu.ms.SET --ei m 2 --ei c 9 --ei v 4` (modulo, codice, valore; `--es s testo` per le stringhe).
+Per provare senza autoradio: `tools/fakefyt` è un finto servizio `com.syu.ms` da installare sull'emulatore; i valori si cambiano con `adb shell am broadcast -n com.syu.ms/.SetValue -a com.syu.ms.SET --ei m 2 --ei c 9 --ei v 4` (modulo, codice, valore; `--es s testo` per le stringhe). Con `--es scenario stale` il download simulato contiene un registro lungo con le chiamate perse ferme a settembre, per provare l'avviso di diagnostica.
 
 ## Schermate
 

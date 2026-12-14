@@ -87,6 +87,7 @@ fun isDarkTheme(mode: ThemeMode, headlightsOn: Boolean?): Boolean = when (mode) 
     ThemeMode.LIGHT -> false
     ThemeMode.DARK -> true
     ThemeMode.HEADLIGHTS -> headlightsOn ?: isSystemInDarkTheme()
+    ThemeMode.SUN -> rememberSunNight()
 }
 
 /** Testo leggibile (bianco o quasi nero) sopra [background]. */

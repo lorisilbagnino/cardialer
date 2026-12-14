@@ -10,6 +10,10 @@ import app.ToolkitService;
 public class SetValue extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
+        if (intent.hasExtra("scenario")) {
+            ToolkitService.SCENARIO = intent.getStringExtra("scenario");
+            return;
+        }
         int m = intent.getIntExtra("m", 2), c = intent.getIntExtra("c", 9);
         String key = m + ":" + c;
         if (intent.hasExtra("v")) ToolkitService.INTS.put(key, new int[]{intent.getIntExtra("v", 0)});

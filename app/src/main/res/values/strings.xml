@@ -275,4 +275,10 @@
     <string name="support_title">Support CarDialer</string>
     <string name="support_desc">CarDialer is free, open source (GPL-3.0) and ad-free. If you find it useful, you can buy me a coffee on Ko-fi: it helps test it on more head units and keep improving it.</string>
     <string name="support_button">Buy me a coffee on Ko-fi</string>
+    <string name="call_choose_sim">Which SIM do you want to call with?</string>
+    <string name="default_dialer_banner">To make and receive calls with the head unit SIM, set CarDialer as the default phone app.</string>
+    <string name="sim_choice_title">SIM for calls</string>
+    <string name="sim_choice_android">Like Android: default SIM, or ask every time</string>
+    <string name="sim_choice_desc">With «Like Android», if the head unit settings have no default SIM, CarDialer asks which one to use for each call.</string>
+    <string name="call_status_choose_sim">Choosing SIM</string>
 </resources>

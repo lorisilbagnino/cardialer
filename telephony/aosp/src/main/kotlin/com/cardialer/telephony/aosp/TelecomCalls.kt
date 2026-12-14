@@ -5,6 +5,8 @@ import android.telecom.Call
 import android.telecom.CallAudioState
 import android.telecom.DisconnectCause
 import android.telecom.InCallService
+import android.telecom.PhoneAccountHandle
+import com.cardialer.core.model.AccountChoice
 import android.telecom.VideoProfile
 import com.cardialer.core.model.CallEnd
 import com.cardialer.core.model.CallRoute
@@ -97,6 +99,17 @@ object TelecomCalls {
         call.stopDtmfTone()
     }
 
+    /** Doppia SIM senza predefinita: Android aspetta la scelta della linea. */
+    fun selectAccount(key: String) {
+        val call = calls.firstOrNull { it.stateCompat() == Call.STATE_SELECT_PHONE_ACCOUNT } ?: return
+        val handle = call.availableAccounts().firstOrNull { PhoneAccounts.key(it) == key } ?: return
+        call.phoneAccountSelected(handle, false)
+    }
+
+    @Suppress("DEPRECATION")
+    private fun Call.availableAccounts(): List<PhoneAccountHandle> =
+        details.intentExtras?.getParcelableArrayList<PhoneAccountHandle>(Call.AVAILABLE_PHONE_ACCOUNTS).orEmpty()
+
     fun setMuted(value: Boolean) {
         service?.setMuted(value)
     }
@@ -138,6 +151,7 @@ object TelecomCalls {
             number = number(),
             name = name,
             status = when (stateCompat()) {
+                Call.STATE_SELECT_PHONE_ACCOUNT -> CallState.Status.SELECTING_ACCOUNT
                 Call.STATE_RINGING -> CallState.Status.RINGING_INCOMING
                 Call.STATE_ACTIVE -> CallState.Status.ACTIVE
                 Call.STATE_HOLDING -> CallState.Status.ON_HOLD
@@ -149,7 +163,20 @@ object TelecomCalls {
             isMuted = muted,
             canHold = d.can(Call.Details.CAPABILITY_HOLD) || d.can(Call.Details.CAPABILITY_SUPPORT_HOLD),
             canMute = true,
+            accountLabel = accountLabel(),
+            accountChoices = if (stateCompat() == Call.STATE_SELECT_PHONE_ACCOUNT) {
+                val ctx = service
+                availableAccounts().map { AccountChoice(PhoneAccounts.key(it), ctx?.let { c -> PhoneAccounts.label(c, it) } ?: it.id) }
+            } else emptyList(),
         )
+    }
+
+    /** Nome della SIM usata, solo se ce n'è più d'una (con una sola è ovvio). */
+    private fun Call.accountLabel(): String? {
+        val ctx = service ?: return null
+        val handle = details.accountHandle ?: return null
+        if (PhoneAccounts.isBluetooth(handle) || PhoneAccounts.sims(ctx).size < 2) return null
+        return PhoneAccounts.label(ctx, handle)
     }
 
     private fun Call.number(): String = details.handle?.schemeSpecificPart.orEmpty()
@@ -162,7 +189,7 @@ object TelecomCalls {
 
     private val OUTGOING_STATES = setOf(Call.STATE_DIALING, Call.STATE_CONNECTING, Call.STATE_SELECT_PHONE_ACCOUNT, Call.STATE_NEW)
     private val PRIORITY = listOf(
-        Call.STATE_RINGING, Call.STATE_DIALING, Call.STATE_CONNECTING, Call.STATE_ACTIVE,
+        Call.STATE_RINGING, Call.STATE_SELECT_PHONE_ACCOUNT, Call.STATE_DIALING, Call.STATE_CONNECTING, Call.STATE_ACTIVE,
         Call.STATE_HOLDING, Call.STATE_DISCONNECTING,
     )
 

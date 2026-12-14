@@ -94,6 +94,7 @@ fun InCallScreen(viewModel: InCallViewModel) {
                     when {
                         state == null || ended -> Unit
                         state.status == CallState.Status.RINGING_INCOMING -> IncomingButtons(viewModel::answer, viewModel::reject)
+                        state.status == CallState.Status.SELECTING_ACCOUNT -> AccountChooser(state, viewModel::selectAccount, viewModel::hangup)
                         showKeypad -> DtmfKeypad(onDigit = viewModel::sendDtmf, onClose = { showKeypad = false })
                         showMic -> CallMicPanel(viewModel, onClose = { showMic = false })
                         else -> OngoingControls(state, viewModel, onKeypad = { showKeypad = true }, onMic = { showMic = true })
@@ -146,7 +147,7 @@ private fun CallInfo(state: CallState.Active?, contact: Contact?, ended: Boolean
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.primary,
         )
-        state?.let { RouteChip(it.route) }
+        state?.let { RouteChip(it.route, it.accountLabel) }
         when (dialStatus) {
             is DialStatus.Retrying -> Notice(stringResource(R.string.call_retrying, dialStatus.number))
             is DialStatus.Failed -> Notice(stringResource(R.string.call_failed))
@@ -170,6 +171,7 @@ internal fun statusText(state: CallState.Active): String {
         CallState.Status.RINGING_INCOMING -> stringResource(R.string.call_status_incoming)
         CallState.Status.ON_HOLD -> stringResource(R.string.call_status_on_hold)
         CallState.Status.DISCONNECTING -> stringResource(R.string.call_status_ended)
+        CallState.Status.SELECTING_ACCOUNT -> stringResource(R.string.call_status_choose_sim)
         CallState.Status.ACTIVE -> connectedAt?.let { formatDuration((now - it) / 1000) } ?: stringResource(R.string.call_status_ongoing)
     }
 }
@@ -180,7 +182,7 @@ fun formatDuration(seconds: Long): String {
 }
 
 @Composable
-private fun RouteChip(route: CallRoute) {
+private fun RouteChip(route: CallRoute, accountLabel: String?) {
     Row(
         Modifier
             .clip(RoundedCornerShape(20.dp))
@@ -191,7 +193,7 @@ private fun RouteChip(route: CallRoute) {
     ) {
         Icon(if (route == CallRoute.SIM) Icons.Filled.SimCard else Icons.Filled.Bluetooth, contentDescription = null, modifier = Modifier.size(24.dp))
         Text(
-            stringResource(if (route == CallRoute.SIM) R.string.call_mode_sim else R.string.call_mode_bluetooth),
+            accountLabel ?: stringResource(if (route == CallRoute.SIM) R.string.call_mode_sim else R.string.call_mode_bluetooth),
             style = MaterialTheme.typography.labelLarge,
         )
     }
@@ -209,6 +211,35 @@ private fun Notice(text: String) {
             .background(MaterialTheme.colorScheme.secondaryContainer)
             .padding(horizontal = 16.dp, vertical = 10.dp),
     )
+}
+
+/** Doppia SIM senza predefinita: un pulsante per SIM, più Annulla. */
+@Composable
+private fun AccountChooser(state: CallState.Active, onSelect: (String) -> Unit, onCancel: () -> Unit) {
+    Column(
+        Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(stringResource(R.string.call_choose_sim), style = MaterialTheme.typography.headlineSmall)
+        state.accountChoices.forEach { choice ->
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 80.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(MaterialTheme.colorScheme.primaryContainer)
+                    .clickable(role = Role.Button) { onSelect(choice.key) }
+                    .padding(horizontal = 24.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Icon(Icons.Filled.SimCard, contentDescription = null, modifier = Modifier.size(36.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                Text(choice.label, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
+            }
+        }
+        RoundAction(Icons.Filled.CallEnd, R.string.voice_cancel, HangupRed, 88.dp, onCancel)
+    }
 }
 
 @Composable

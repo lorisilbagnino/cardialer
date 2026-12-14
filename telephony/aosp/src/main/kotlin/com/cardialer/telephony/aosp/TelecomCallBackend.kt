@@ -64,6 +64,10 @@ abstract class TelecomCallBackend(
         TelecomCalls.answer()
     }
 
+    override suspend fun selectAccount(key: String) {
+        TelecomCalls.selectAccount(key)
+    }
+
     override suspend fun reject() {
         TelecomCalls.reject()
     }
@@ -78,10 +82,15 @@ abstract class TelecomCallBackend(
 class SimCallBackend(context: Context) : TelecomCallBackend(context, CallRoute.SIM) {
     override val id = BackendId.TELECOM_SIM
     override fun account() = PhoneAccounts.sim(context)
+    /**
+     * Con due SIM lo stato "pronta" di TelephonyManager riguarda solo lo slot predefinito:
+     * conta che Android abbia almeno una SIM in grado di chiamare.
+     */
     override fun isAvailable(): Boolean {
+        if (!context.packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)) return false
+        if (PhoneAccounts.sims(context).isNotEmpty()) return true
         val tm = context.getSystemService(TelephonyManager::class.java) ?: return false
-        return context.packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY) &&
-            tm.simState == TelephonyManager.SIM_STATE_READY
+        return tm.simState == TelephonyManager.SIM_STATE_READY
     }
 }
 

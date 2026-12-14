@@ -34,10 +34,21 @@ sealed interface CallState {
         val canTransferAudio: Boolean = false,
         /** L'audio è sul telefono invece che negli altoparlanti dell'auto. */
         val audioOnPhone: Boolean = false,
+        /** Nome della linea usata (es. "SIM 1 · TIM"), quando ce n'è più d'una. */
+        val accountLabel: String? = null,
+        /** In [Status.SELECTING_ACCOUNT]: le SIM tra cui scegliere. */
+        val accountChoices: List<AccountChoice> = emptyList(),
     ) : CallState
 
-    enum class Status { DIALING, RINGING_INCOMING, ACTIVE, ON_HOLD, DISCONNECTING }
+    enum class Status {
+        DIALING, RINGING_INCOMING, ACTIVE, ON_HOLD, DISCONNECTING,
+        /** Android aspetta che si scelga la SIM (doppia SIM senza predefinita). */
+        SELECTING_ACCOUNT,
+    }
 }
+
+/** Linea scelta per una chiamata: [key] identifica l'account di Android. */
+data class AccountChoice(val key: String, val label: String)
 
 /** Fine di una chiamata, usata per capire se un tentativo è fallito e va ripetuto con un altro formato. */
 data class CallEnd(

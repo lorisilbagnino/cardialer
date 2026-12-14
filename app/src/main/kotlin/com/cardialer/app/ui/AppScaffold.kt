@@ -1,5 +1,6 @@
 package com.cardialer.app.ui
 
+import com.cardialer.app.ui.common.DefaultDialerBanner
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -101,6 +102,7 @@ fun AppScaffold(settings: AppSettings, viewModel: MainViewModel) {
         val content = @Composable { modifier: Modifier ->
             Column(modifier.imePadding()) {
                 UpdateBanner()
+                DefaultDialerBanner()
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                 when (current) {
                     Destination.FAVORITES -> FavoritesScreen()

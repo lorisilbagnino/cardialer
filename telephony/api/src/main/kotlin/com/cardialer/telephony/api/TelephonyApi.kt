@@ -44,6 +44,8 @@ interface CallBackend {
     suspend fun setMuted(muted: Boolean) {}
     /** Sposta l'audio della chiamata tra auto e telefono (vedi [CallState.Active.canTransferAudio]). */
     suspend fun setAudioOnPhone(onPhone: Boolean) {}
+    /** Sceglie la linea (SIM) per una chiamata in [CallState.Status.SELECTING_ACCOUNT]. */
+    suspend fun selectAccount(key: String) {}
 }
 
 /**

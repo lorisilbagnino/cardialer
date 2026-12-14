@@ -144,12 +144,13 @@ class CallController internal constructor(
     suspend fun sendDtmf(digit: Char) = currentBackend()?.sendDtmf(digit)
     suspend fun setMuted(muted: Boolean) = currentBackend()?.setMuted(muted)
     suspend fun setAudioOnPhone(onPhone: Boolean) = currentBackend()?.setAudioOnPhone(onPhone)
+    suspend fun selectAccount(key: String) = currentBackend()?.selectAccount(key)
 
     private companion object {
         const val ATTEMPT_WINDOW_MS = 10_000L
         const val STATUS_VISIBLE_MS = 4_000L
         val STATUS_PRIORITY = listOf(
-            CallState.Status.RINGING_INCOMING, CallState.Status.DIALING, CallState.Status.ACTIVE,
+            CallState.Status.RINGING_INCOMING, CallState.Status.SELECTING_ACCOUNT, CallState.Status.DIALING, CallState.Status.ACTIVE,
             CallState.Status.ON_HOLD, CallState.Status.DISCONNECTING,
         )
     }

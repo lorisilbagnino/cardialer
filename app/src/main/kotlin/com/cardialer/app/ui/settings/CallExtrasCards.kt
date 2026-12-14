@@ -1,5 +1,8 @@
 package com.cardialer.app.ui.settings
 
+import androidx.compose.runtime.mutableStateOf
+import com.cardialer.telephony.aosp.SimSelection
+import com.cardialer.telephony.aosp.PhoneAccounts
 import com.cardialer.app.BuildConfig
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Spacer
@@ -198,5 +201,37 @@ fun SupportCard() {
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.support_button), style = MaterialTheme.typography.titleMedium)
         }
+    }
+}
+
+/** Doppia SIM: con quale SIM chiamare (visibile solo se l'autoradio ne ha almeno due). */
+@Composable
+fun SimChoiceCard() {
+    val context = LocalContext.current
+    var tick by remember { mutableIntStateOf(0) }
+    LifecycleResumeEffect(Unit) {
+        tick++
+        onPauseOrDispose { }
+    }
+    val sims = remember(tick) { PhoneAccounts.sims(context) }
+    if (sims.size < 2) return
+    var selected by remember { mutableStateOf(SimSelection.get(context)?.takeIf { key -> sims.any { it.key == key } }) }
+    SettingCard {
+        Text(stringResource(R.string.sim_choice_title), style = MaterialTheme.typography.titleLarge)
+        RadioRow(stringResource(R.string.sim_choice_android), selected = selected == null) {
+            selected = null
+            SimSelection.set(context, null)
+        }
+        sims.forEach { sim ->
+            RadioRow(sim.label, selected = selected == sim.key) {
+                selected = sim.key
+                SimSelection.set(context, sim.key)
+            }
+        }
+        Text(
+            stringResource(R.string.sim_choice_desc),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }

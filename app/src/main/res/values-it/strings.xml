@@ -273,4 +273,10 @@
     <string name="support_title">Sostieni CarDialer</string>
     <string name="support_desc">CarDialer è gratuita, open source (GPL-3.0) e senza pubblicità. Se ti è utile, puoi offrirmi un caffè su Ko-fi: aiuta a provarla su altre autoradio e a continuare a migliorarla.</string>
     <string name="support_button">Offrimi un caffè su Ko-fi</string>
+    <string name="call_choose_sim">Con quale SIM vuoi chiamare?</string>
+    <string name="default_dialer_banner">Per fare e ricevere le chiamate con la SIM dell\'autoradio, imposta CarDialer come app Telefono predefinita.</string>
+    <string name="sim_choice_title">SIM per le chiamate</string>
+    <string name="sim_choice_android">Come Android: SIM predefinita, oppure chiedi ogni volta</string>
+    <string name="sim_choice_desc">Con «Come Android», se nelle impostazioni dell\'autoradio non c\'è una SIM predefinita CarDialer ti chiede quale usare a ogni chiamata.</string>
+    <string name="call_status_choose_sim">Scelta della SIM</string>
 </resources>

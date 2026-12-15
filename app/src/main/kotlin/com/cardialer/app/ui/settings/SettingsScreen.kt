@@ -117,6 +117,7 @@ fun SettingsScreen(
             item { CallOverlayCard(settings, viewModel) }
             item { VoiceDialCard(settings, viewModel) }
             item { DrivingCard(settings, viewModel) }
+            item { LookupCard(settings, viewModel) }
             item { DefaultDialerCard(deviceStatus) }
             item { CallChannelsCard(deviceStatus) { page = SettingsPage.FYT_LOG } }
             item { HeadUnitCard() }

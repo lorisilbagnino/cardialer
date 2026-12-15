@@ -54,6 +54,12 @@ In *Impostazioni › Canali di chiamata rilevati* deve comparire "Telefono Bluet
 
 Per provare senza autoradio: `tools/fakefyt` è un finto servizio `com.syu.ms` da installare sull'emulatore; i valori si cambiano con `adb shell am broadcast -n com.syu.ms/.SetValue -a com.syu.ms.SET --ei m 2 --ei c 9 --ei v 4` (modulo, codice, valore; `--es s testo` per le stringhe). Come il modulo vero, il comando 26 scarica solo la rubrica e i comandi 35/36/37 le liste del registro (effettuate, ricevute, perse). Con `--es scenario stale` il download simulato contiene un registro lungo con le chiamate perse ferme a settembre, per provare l'avviso di diagnostica.
 
+## Numeri sconosciuti
+
+Per i numeri non in rubrica la schermata di chiamata mostra da dove arrivano, senza internet (tipo di linea e distretto, es. "Fisso · Brescia", o il paese per gli esteri, dai dati di [libphonenumber](https://github.com/google/libphonenumber)), e quante volte hanno già chiamato. La provenienza compare anche nei Recenti e nell'annuncio vocale.
+
+Facoltativa e spenta di default: la ricerca su internet con Google Places (*Impostazioni › Numeri sconosciuti*). Trova le attività (negozi, uffici, aziende), non i privati; serve una propria chiave API di Places (progetto Google Cloud con fatturazione attiva, c'è una quota gratuita mensile). Il numero viene inviato a Google solo per le chiamate da numeri non in rubrica; un risultato vale solo se il telefono dell'attività coincide col numero. I risultati restano salvati sull'autoradio (90 giorni, 7 per i numeri non trovati).
+
 ## Autoradio supportate
 
 | Famiglia | Stato |

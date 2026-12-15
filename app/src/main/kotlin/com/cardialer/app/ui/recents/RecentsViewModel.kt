@@ -55,6 +55,7 @@ class RecentsViewModel @Inject constructor(
     private val callLog: CallLogRepository,
     contacts: ContactsRepository,
     private val settings: SettingsRepository,
+    private val lookup: com.cardialer.core.data.CallerLookup,
     phoneSyncs: Set<@JvmSuppressWildcards PhoneSync>,
 ) : ViewModel() {
     /** Azzera il contatore delle perse. */
@@ -134,6 +135,9 @@ class RecentsViewModel @Inject constructor(
             return rows
         }
     }
+
+    /** Nome trovato online in passato (nessuna richiesta in rete da qui). */
+    fun cachedOnline(number: String): com.cardialer.core.data.OnlineMatch? = lookup.cached(number)
 
     fun setFilter(f: RecentsFilter) {
         _filter.value = f

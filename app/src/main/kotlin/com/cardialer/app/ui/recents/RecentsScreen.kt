@@ -1,6 +1,9 @@
 package com.cardialer.app.ui.recents
 
 import com.cardialer.app.ui.common.displayNumber
+import com.cardialer.app.ui.common.originOf
+import com.cardialer.app.ui.common.originText
+import com.cardialer.core.data.OnlineMatch
 import android.Manifest
 import android.text.format.DateFormat
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -126,6 +129,7 @@ private fun Recents(modifier: Modifier, viewModel: RecentsViewModel) {
                         )
                         is RecentsRow.Item -> RecentItem(
                             row,
+                            online = remember(row.key) { if (row.name == null) viewModel.cachedOnline(row.entry.number) else null },
                             onCall = { placeCall(context, row.entry.number) },
                             onLongPress = { if (row.contact != null) sheet = row.contact else if (row.entry.number.isNotBlank()) save = row },
                         )
@@ -138,7 +142,7 @@ private fun Recents(modifier: Modifier, viewModel: RecentsViewModel) {
     save?.let { row ->
         SaveContactDialog(
             number = row.entry.number,
-            suggestedName = row.name.orEmpty(),
+            suggestedName = row.name ?: viewModel.cachedOnline(row.entry.number)?.name.orEmpty(),
             onDismiss = { save = null },
             onSave = { name ->
                 save = null
@@ -172,11 +176,14 @@ private fun dayLabel(date: LocalDate): String {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun RecentItem(row: RecentsRow.Item, onCall: () -> Unit, onLongPress: () -> Unit) {
+private fun RecentItem(row: RecentsRow.Item, online: OnlineMatch?, onCall: () -> Unit, onLongPress: () -> Unit) {
     val context = LocalContext.current
     val e = row.entry
     val missed = e.direction == CallDirection.MISSED || e.direction == CallDirection.REJECTED
-    val name = row.name ?: displayNumber(e.number).ifEmpty { stringResource(R.string.call_unknown_number) }
+    val shownName = row.name ?: online?.name
+    val name = shownName ?: displayNumber(e.number).ifEmpty { stringResource(R.string.call_unknown_number) }
+    // Per i numeri sconosciuti: da dove arrivano ("Fisso · Brescia").
+    val origin = remember(e.number, row.name) { if (row.name == null) originOf(e.number)?.let { originText(context.resources, it) } else null }
     Row(
         Modifier
             .fillMaxWidth()
@@ -217,11 +224,12 @@ private fun RecentItem(row: RecentsRow.Item, onCall: () -> Unit, onLongPress: ()
                 )
                 val time = DateFormat.getTimeFormat(context).format(Date(e.timestampMillis))
                 val detail = buildString {
-                    if (row.name != null) append(displayNumber(e.number)).append(" · ")
+                    if (shownName != null) append(displayNumber(e.number)).append(" · ")
+                    if (origin != null) append(origin).append(" · ")
                     append(time)
                     if (e.durationSeconds > 0) append(" · ").append(formatDuration(e.durationSeconds))
                 }
-                Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

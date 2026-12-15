@@ -30,6 +30,7 @@ class MainViewModel @Inject constructor(
     vehicle: VehicleSignals,
     callLog: CallLogRepository,
     private val ringer: CallRinger,
+    private val callerLookup: com.cardialer.core.data.CallerLookup,
 ) : ViewModel() {
     private val _ringtonePlaying = MutableStateFlow(false)
     val ringtonePlaying: StateFlow<Boolean> = _ringtonePlaying
@@ -106,6 +107,9 @@ class MainViewModel @Inject constructor(
     fun setRingtoneUri(uri: String?) = update { setRingtoneUri(uri) }
     fun setShowFrequent(enabled: Boolean) = update { setShowFrequent(enabled) }
     fun setFavoritesPerPhone(enabled: Boolean) = update { setFavoritesPerPhone(enabled) }
+    fun setOnlineLookup(enabled: Boolean) = update { setOnlineLookup(enabled) }
+    fun setPlacesApiKey(key: String) = update { setPlacesApiKey(key) }
+    fun clearLookupCache() = callerLookup.clearCache()
     fun setVoiceDialSpeech(enabled: Boolean) = update { setVoiceDialSpeech(enabled) }
     fun setVoiceDialAutoCall(enabled: Boolean) = update { setVoiceDialAutoCall(enabled) }
     fun setAnnounceCaller(enabled: Boolean) = update { setAnnounceCaller(enabled) }

@@ -14,7 +14,22 @@ import com.cardialer.core.model.Contact
 import com.cardialer.telephony.api.AudioControl
 import com.cardialer.telephony.api.VehicleSignals
 import dagger.hilt.android.lifecycle.HiltViewModel
+import com.cardialer.app.ui.common.CallerDetails
+import com.cardialer.app.ui.common.originOf
+import com.cardialer.core.data.CallLogRepository
+import com.cardialer.core.data.CallerLookup
+import com.cardialer.core.model.NumberHistory
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
@@ -28,6 +43,8 @@ class InCallViewModel @Inject constructor(
     @ApplicationContext context: Context,
     private val controller: CallController,
     contacts: ContactsRepository,
+    callLog: CallLogRepository,
+    lookup: CallerLookup,
     settingsRepository: SettingsRepository,
     val audio: AudioControl,
     vehicle: VehicleSignals,
@@ -38,6 +55,23 @@ class InCallViewModel @Inject constructor(
     val ui: StateFlow<InCallUi> = combine(controller.current, contacts.contacts) { call, all ->
         InCallUi(call, call?.let { contacts.findByNumber(all, it.state.number) })
     }.stateIn(viewModelScope, SharingStarted.Eagerly, InCallUi(controller.current.value, null))
+
+    /** Provenienza, chiamate precedenti e ricerca online per un numero non in rubrica. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val caller: StateFlow<CallerDetails?> = ui
+        .map { u -> u.call?.state?.number?.takeIf { u.contact == null && it.isNotBlank() } }
+        .distinctUntilChanged()
+        .flatMapLatest { number ->
+            if (number == null) flowOf<CallerDetails?>(null) else flow<CallerDetails?> {
+                val since = System.currentTimeMillis()
+                val entries = withTimeoutOrNull(2_000) { callLog.entries.first() }.orEmpty()
+                val base = CallerDetails(originOf(number), NumberHistory.of(number, entries, since), lookup.cached(number))
+                emit(base)
+                if (base.online == null) lookup.lookup(number)?.let { emit(base.copy(online = it)) }
+            }
+        }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     val dialStatus: StateFlow<DialStatus?> = controller.dialStatus
 

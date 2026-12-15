@@ -12,5 +12,7 @@ kotlin {
 }
 
 dependencies {
+    implementation(libs.libphonenumber)
+    implementation(libs.phonenumber.geocoder)
     testImplementation(libs.junit)
 }

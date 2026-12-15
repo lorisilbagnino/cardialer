@@ -54,6 +54,10 @@ data class AppSettings(
     val showFrequent: Boolean = true,
     /** Preferiti separati per ogni telefono collegato (auto usata da più persone). */
     val favoritesPerPhone: Boolean = false,
+    /** Cerca su internet (Google Places) i numeri non in rubrica; serve [placesApiKey]. */
+    val onlineLookup: Boolean = false,
+    /** Chiave API di Google Places dell'utente, salvata solo sull'autoradio. */
+    val placesApiKey: String = "",
     /** Chiamata vocale: conferma a voce e chiamata automatica dopo il conto alla rovescia. */
     val voiceDialSpeech: Boolean = true,
     val voiceDialAutoCall: Boolean = true,

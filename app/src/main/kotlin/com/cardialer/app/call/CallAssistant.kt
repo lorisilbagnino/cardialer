@@ -26,6 +26,10 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import com.cardialer.app.ui.common.originOf
+import com.cardialer.app.ui.common.spokenOrigin
+import com.cardialer.core.data.CallerLookup
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -39,6 +43,7 @@ class CallAssistant @Inject constructor(
     @ApplicationContext private val context: Context,
     private val controller: CallController,
     private val contacts: ContactsRepository,
+    private val lookup: CallerLookup,
     settingsRepository: SettingsRepository,
     private val vehicle: VehicleSignals,
     @ApplicationScope private val scope: CoroutineScope,
@@ -71,19 +76,29 @@ class CallAssistant @Inject constructor(
 
     private suspend fun onRinging(call: CallState.Active) {
         val s = settings.value
+        val ringingSince = System.currentTimeMillis()
         if (s.announceCaller) {
-            delay(ANNOUNCE_DELAY_MS)
             val name = contacts.findByNumber(contactList.value, call.number)?.displayName ?: call.name
+            // Per i numeri sconosciuti la ricerca online ha il tempo dell'attesa prima dell'annuncio.
+            val online = if (name == null && call.number.isNotBlank()) {
+                lookup.cached(call.number) ?: withTimeoutOrNull(ONLINE_WAIT_MS) { lookup.lookup(call.number) }
+            } else null
+            delay(ANNOUNCE_DELAY_MS)
             val res = context.withAppLocale()
+            val origin = originOf(call.number)
+            val digits = PhoneNumbers.international(call.number).toList().joinToString(" ")
             val text = when {
                 name != null -> res.getString(R.string.announce_caller, name)
-                call.number.isNotBlank() -> res.getString(R.string.announce_number, PhoneNumbers.international(call.number).toList().joinToString(" "))
+                online != null -> res.getString(R.string.announce_online, online.name)
+                origin != null -> res.getString(R.string.announce_origin, spokenOrigin(res.resources, origin)) + ". " +
+                    res.getString(R.string.announce_number, digits)
+                call.number.isNotBlank() -> res.getString(R.string.announce_number, digits)
                 else -> res.getString(R.string.announce_private)
             }
             speak(text)
         }
         if (s.autoAnswerSeconds > 0) {
-            delay(s.autoAnswerSeconds * 1000L - if (s.announceCaller) ANNOUNCE_DELAY_MS else 0)
+            delay(s.autoAnswerSeconds * 1000L - (System.currentTimeMillis() - ringingSince))
             if (controller.current.value?.state?.status == CallState.Status.RINGING_INCOMING) controller.answer()
         }
     }
@@ -105,5 +120,6 @@ class CallAssistant @Inject constructor(
 
     private companion object {
         const val ANNOUNCE_DELAY_MS = 1_200L
+        const val ONLINE_WAIT_MS = 2_500L
     }
 }

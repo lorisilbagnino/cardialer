@@ -51,6 +51,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -71,6 +72,9 @@ import com.cardialer.core.model.CallState
 import com.cardialer.core.model.Contact
 import com.cardialer.core.model.DataSource
 import kotlinx.coroutines.delay
+import com.cardialer.app.ui.common.CallerDetails
+import com.cardialer.app.ui.common.historyText
+import com.cardialer.app.ui.common.originText
 
 @Composable
 fun InCallScreen(viewModel: InCallViewModel) {
@@ -79,9 +83,12 @@ fun InCallScreen(viewModel: InCallViewModel) {
     // Mantiene l'ultimo stato visibile mentre la schermata si chiude.
     var last by remember { mutableStateOf<CallState.Active?>(null) }
     var lastContact by remember { mutableStateOf<Contact?>(null) }
+    val caller by viewModel.caller.collectAsStateWithLifecycle()
+    var lastCaller by remember { mutableStateOf<CallerDetails?>(null) }
     ui.call?.state?.let {
         last = it
         lastContact = ui.contact
+        lastCaller = caller
     }
     val state = last
     val ended = ui.call == null
@@ -92,7 +99,7 @@ fun InCallScreen(viewModel: InCallViewModel) {
         BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(24.dp)) {
             val landscape = maxWidth > maxHeight
             val info = @Composable { modifier: Modifier ->
-                CallInfo(state, lastContact, ended, dialStatus, modifier)
+                CallInfo(state, lastContact, lastCaller, ended, dialStatus, modifier)
             }
             val controls = @Composable { modifier: Modifier ->
                 Box(modifier) {
@@ -122,13 +129,14 @@ fun InCallScreen(viewModel: InCallViewModel) {
 }
 
 @Composable
-private fun CallInfo(state: CallState.Active?, contact: Contact?, ended: Boolean, dialStatus: DialStatus?, modifier: Modifier) {
+private fun CallInfo(state: CallState.Active?, contact: Contact?, caller: CallerDetails?, ended: Boolean, dialStatus: DialStatus?, modifier: Modifier) {
     Column(
         modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
     ) {
-        val name = contact?.displayName ?: state?.name
+        val online = caller?.online?.takeIf { contact == null && state?.name == null }
+        val name = contact?.displayName ?: state?.name ?: online?.name
         val number = displayNumber(state?.number.orEmpty())
         ContactAvatar(
             contact ?: Contact(id = number, displayName = name ?: number.ifEmpty { "?" }, numbers = emptyList(), source = DataSource.DEVICE),
@@ -144,6 +152,7 @@ private fun CallInfo(state: CallState.Active?, contact: Contact?, ended: Boolean
         if (name != null && number.isNotEmpty()) {
             Text(number, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        if (contact == null && caller != null) CallerLines(caller, online != null)
         Text(
             when {
                 ended || state == null -> stringResource(R.string.call_status_ended)
@@ -158,6 +167,27 @@ private fun CallInfo(state: CallState.Active?, contact: Contact?, ended: Boolean
             is DialStatus.Failed -> Notice(stringResource(R.string.call_failed))
             null -> Unit
         }
+    }
+}
+
+/** Per i numeri non in rubrica: da dove arriva, se ha già chiamato, cosa si è trovato online. */
+@Composable
+private fun CallerLines(caller: CallerDetails, onlineShown: Boolean) {
+    val context = LocalContext.current
+    val lines = listOfNotNull(
+        caller.online?.takeIf { onlineShown }?.let { o -> listOfNotNull(stringResource(R.string.online_found), o.address).joinToString(" · ") },
+        caller.origin?.let { originText(context.resources, it) },
+        caller.history?.let { historyText(context, it) },
+    )
+    lines.forEach { line ->
+        Text(
+            line,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

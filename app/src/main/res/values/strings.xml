@@ -319,4 +319,34 @@
     <string name="head_unit_trimmed">Report too long: %1$d lines left out. The full report is in the clipboard, paste it into the issue.</string>
     <string name="head_unit_show">Show details</string>
     <string name="head_unit_hide">Hide details</string>
+    <string name="origin_mobile">Mobile</string>
+    <string name="origin_landline">Landline</string>
+    <string name="origin_toll_free">Toll-free</string>
+    <string name="origin_premium">Premium-rate</string>
+    <string name="origin_shared_cost">Shared-cost</string>
+    <string name="origin_voip">VoIP number</string>
+    <string name="origin_other">Number</string>
+    <string name="spoken_mobile">a mobile phone</string>
+    <string name="spoken_landline">a landline</string>
+    <string name="spoken_landline_in">a landline in %1$s</string>
+    <string name="spoken_toll_free">a toll-free number</string>
+    <string name="spoken_other">an unknown number</string>
+    <string name="spoken_abroad">%1$s from abroad, %2$s</string>
+    <string name="announce_origin">Call from %1$s</string>
+    <string name="announce_online">Call from %1$s, found online</string>
+    <string name="history_first">First call with this number</string>
+    <string name="history_today">today at %1$s</string>
+    <string name="history_yesterday">yesterday at %1$s</string>
+    <string name="history_on">on %1$s</string>
+    <plurals name="history_calls">
+        <item quantity="one">1 previous call · %2$s</item>
+        <item quantity="other">%1$d previous calls · last one %2$s</item>
+    </plurals>
+    <string name="online_found">Found online</string>
+    <string name="lookup_title">Unknown numbers</string>
+    <string name="lookup_enable">Look them up online</string>
+    <string name="lookup_hint">For numbers not in your contacts the app asks Google Places whether they belong to a business (shops, offices, companies; not private people). The number is sent to Google: you need your own Places API key, with billing enabled on the Google Cloud project (there is a monthly free tier). Results are stored on the head unit.</string>
+    <string name="lookup_key">Google Places API key</string>
+    <string name="lookup_clear">Clear stored results</string>
+    <string name="lookup_cleared">Stored results cleared</string>
 </resources>

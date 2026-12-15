@@ -317,4 +317,34 @@
     <string name="head_unit_trimmed">Riepilogo troppo lungo: %1$d righe escluse. Quello completo è negli appunti, incollalo nella segnalazione.</string>
     <string name="head_unit_show">Mostra dettagli</string>
     <string name="head_unit_hide">Nascondi dettagli</string>
+    <string name="origin_mobile">Cellulare</string>
+    <string name="origin_landline">Fisso</string>
+    <string name="origin_toll_free">Numero verde</string>
+    <string name="origin_premium">Numero a pagamento</string>
+    <string name="origin_shared_cost">Costo ripartito</string>
+    <string name="origin_voip">Numero VoIP</string>
+    <string name="origin_other">Numero</string>
+    <string name="spoken_mobile">un cellulare</string>
+    <string name="spoken_landline">un telefono fisso</string>
+    <string name="spoken_landline_in">un fisso di %1$s</string>
+    <string name="spoken_toll_free">un numero verde</string>
+    <string name="spoken_other">un numero sconosciuto</string>
+    <string name="spoken_abroad">%1$s dall\'estero, %2$s</string>
+    <string name="announce_origin">Chiamata da %1$s</string>
+    <string name="announce_online">Chiamata da %1$s, trovato su internet</string>
+    <string name="history_first">Prima chiamata con questo numero</string>
+    <string name="history_today">oggi alle %1$s</string>
+    <string name="history_yesterday">ieri alle %1$s</string>
+    <string name="history_on">il %1$s</string>
+    <plurals name="history_calls">
+        <item quantity="one">1 chiamata precedente · %2$s</item>
+        <item quantity="other">%1$d chiamate precedenti · l\'ultima %2$s</item>
+    </plurals>
+    <string name="online_found">Trovato su internet</string>
+    <string name="lookup_title">Numeri sconosciuti</string>
+    <string name="lookup_enable">Cerca su internet chi è</string>
+    <string name="lookup_hint">Per i numeri che non sono in rubrica l\'app chiede a Google Places se appartengono a un\'attività (negozi, uffici, aziende; non i privati). Il numero viene inviato a Google: serve una tua chiave API di Places, con la fatturazione attiva sul progetto Google Cloud (c\'è una quota gratuita mensile). I risultati restano salvati sull\'autoradio.</string>
+    <string name="lookup_key">Chiave API Google Places</string>
+    <string name="lookup_clear">Svuota risultati salvati</string>
+    <string name="lookup_cleared">Risultati salvati eliminati</string>
 </resources>

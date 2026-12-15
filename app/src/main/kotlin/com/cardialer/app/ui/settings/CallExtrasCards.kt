@@ -1,6 +1,9 @@
 package com.cardialer.app.ui.settings
 
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import com.cardialer.telephony.aosp.SimSelection
 import com.cardialer.telephony.aosp.PhoneAccounts
 import com.cardialer.app.BuildConfig
@@ -176,6 +179,42 @@ fun DrivingCard(settings: AppSettings, viewModel: MainViewModel) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+/** Ricerca online dei numeri non in rubrica (Google Places, chiave dell'utente). */
+@Composable
+fun LookupCard(settings: AppSettings, viewModel: MainViewModel) {
+    val context = LocalContext.current
+    SettingCard {
+        Text(stringResource(R.string.lookup_title), style = MaterialTheme.typography.titleLarge)
+        SwitchRow(R.string.lookup_enable, settings.onlineLookup) { viewModel.setOnlineLookup(it) }
+        Text(
+            stringResource(R.string.lookup_hint),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (settings.onlineLookup) {
+            var key by remember { mutableStateOf(settings.placesApiKey) }
+            OutlinedTextField(
+                value = key,
+                onValueChange = {
+                    key = it
+                    viewModel.setPlacesApiKey(it)
+                },
+                label = { Text(stringResource(R.string.lookup_key)) },
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            FilledTonalButton(
+                onClick = {
+                    viewModel.clearLookupCache()
+                    Toast.makeText(context, R.string.lookup_cleared, Toast.LENGTH_SHORT).show()
+                },
+                modifier = Modifier.heightIn(min = 56.dp),
+            ) { Text(stringResource(R.string.lookup_clear), style = MaterialTheme.typography.titleMedium) }
+        }
     }
 }
 

@@ -119,6 +119,7 @@ fun SettingsScreen(
             item { DrivingCard(settings, viewModel) }
             item { DefaultDialerCard(deviceStatus) }
             item { CallChannelsCard(deviceStatus) { page = SettingsPage.FYT_LOG } }
+            item { HeadUnitCard() }
             item { CallAudioCard(deviceStatus.audio) { page = SettingsPage.MIC_TEST } }
 
             item { SectionTitle(R.string.settings_contacts) }

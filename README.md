@@ -54,6 +54,18 @@ In *Impostazioni › Canali di chiamata rilevati* deve comparire "Telefono Bluet
 
 Per provare senza autoradio: `tools/fakefyt` è un finto servizio `com.syu.ms` da installare sull'emulatore; i valori si cambiano con `adb shell am broadcast -n com.syu.ms/.SetValue -a com.syu.ms.SET --ei m 2 --ei c 9 --ei v 4` (modulo, codice, valore; `--es s testo` per le stringhe). Come il modulo vero, il comando 26 scarica solo la rubrica e i comandi 35/36/37 le liste del registro (effettuate, ricevute, perse). Con `--es scenario stale` il download simulato contiene un registro lungo con le chiamate perse ferme a settembre, per provare l'avviso di diagnostica.
 
+## Autoradio supportate
+
+| Famiglia | Stato |
+|---|---|
+| FYT (ATOTO, Joying, Dasaita e molte UIS7862/UIS8581 con app `com.syu.*`) | supportata (alcuni codici ancora da verificare) |
+| Android standard con HFP client (anche molte Qualcomm e Android Automotive "aperte") | supportata |
+| SIM dell'autoradio | supportata |
+| Microntek MTCD/MTCE (PX5/PX6), TopWay TS10/TS18, goc, HCT, NWD, Teyes | riconosciute, non ancora supportate: si chiama col dialer di sistema |
+| Sony, Alpine, Pioneer, Kenwood, JVC senza Android, unità solo CarPlay/Android Auto | non installano app |
+
+Per aggiungere una famiglia servono i dati della sua parte telefono: in *Impostazioni › Autoradio* il pulsante **Invia diagnostica autoradio** apre una segnalazione con le app Bluetooth di sistema, i servizi che espongono e i metodi delle loro interfacce AIDL (con i codici di transazione quando disponibili). La diagnostica legge soltanto: non chiama nessun servizio dell'autoradio. Il testo completo è anche negli appunti, se la segnalazione viene tagliata.
+
 ## Schermate
 
 | | | |

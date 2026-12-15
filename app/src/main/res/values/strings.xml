@@ -308,4 +308,15 @@
     <string name="theme_sun_now_light">Light theme until sunset.</string>
     <string name="theme_sun_location">Sunrise and sunset are estimated from the time zone. Allow the approximate location to use the head unit\'s position.</string>
     <string name="theme_sun_allow">Use the location</string>
+    <string name="head_unit_title">Head unit</string>
+    <string name="head_unit_probing">Detecting the head unit…</string>
+    <string name="head_unit_supported">Detected: %1$s. Supported.</string>
+    <string name="head_unit_unsupported">Detected: %1$s. Not supported yet: calls go through the system dialer.</string>
+    <string name="head_unit_unknown">Head unit not recognised: calls go through Android or the system dialer.</string>
+    <string name="head_unit_hint">To help support other head units, send the diagnostics: it lists the head unit\'s Bluetooth phone apps and what they expose. It reads only, it doesn\'t change anything.</string>
+    <string name="head_unit_send">Send head unit diagnostics</string>
+    <string name="head_unit_copied">The full report is also in the clipboard.</string>
+    <string name="head_unit_trimmed">Report too long: %1$d lines left out. The full report is in the clipboard, paste it into the issue.</string>
+    <string name="head_unit_show">Show details</string>
+    <string name="head_unit_hide">Hide details</string>
 </resources>

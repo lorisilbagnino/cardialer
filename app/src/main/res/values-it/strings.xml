@@ -306,4 +306,15 @@
     <string name="theme_sun_now_light">Tema chiaro fino al tramonto.</string>
     <string name="theme_sun_location">Alba e tramonto sono stimati dal fuso orario. Consenti la posizione approssimativa per usare quella dell\'autoradio.</string>
     <string name="theme_sun_allow">Usa la posizione</string>
+    <string name="head_unit_title">Autoradio</string>
+    <string name="head_unit_probing">Riconoscimento dell\'autoradio…</string>
+    <string name="head_unit_supported">Rilevata: %1$s. Supportata.</string>
+    <string name="head_unit_unsupported">Rilevata: %1$s. Non ancora supportata: le chiamate passano dal dialer di sistema.</string>
+    <string name="head_unit_unknown">Autoradio non riconosciuta: le chiamate passano da Android o dal dialer di sistema.</string>
+    <string name="head_unit_hint">Per aiutare a supportare altre autoradio, invia la diagnostica: elenca le app del telefono Bluetooth dell\'autoradio e cosa espongono. Legge soltanto, non modifica nulla.</string>
+    <string name="head_unit_send">Invia diagnostica autoradio</string>
+    <string name="head_unit_copied">Il riepilogo completo è anche negli appunti.</string>
+    <string name="head_unit_trimmed">Riepilogo troppo lungo: %1$d righe escluse. Quello completo è negli appunti, incollalo nella segnalazione.</string>
+    <string name="head_unit_show">Mostra dettagli</string>
+    <string name="head_unit_hide">Nascondi dettagli</string>
 </resources>

@@ -38,8 +38,23 @@ object FytProtocol {
     const val C_REDIAL = 8
     const val C_ANSWER = 9
     const val C_HANGUP = 10
-    /** Scarica la rubrica dal telefono. DA VERIFICARE. */
+    /** Scarica la rubrica dal telefono (comando "PK" del chip: solo la rubrica, non il registro). */
     const val C_DOWNLOAD_PHONEBOOK = 26
+
+    /**
+     * Scaricano le liste del registro chiamate (comandi "PH", "PI", "PJ" del chip, da com.syu.ms):
+     * di norma effettuate, ricevute e perse. Le voci arrivano in [U_CALL_LOG_ENTRY].
+     */
+    val C_DOWNLOAD_CALL_LISTS = listOf(35, 36, 37)
+
+    /** Sigla del chip per i comandi del download, per la diagnostica. */
+    fun downloadCommandName(code: Int) = when (code) {
+        26 -> "PK"
+        35 -> "PH"
+        36 -> "PI"
+        37 -> "PJ"
+        else -> code.toString()
+    }
 
     // Aggiornamenti
     /** Nome del telefono collegato (confermato). */

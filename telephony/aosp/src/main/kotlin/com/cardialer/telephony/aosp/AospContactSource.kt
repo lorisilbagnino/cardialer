@@ -104,7 +104,9 @@ class AospContactSource @Inject constructor(
                 // Solo numeri veri: un contatto senza numeri con cifre non compare in rubrica.
                 if (number.none { it.isDigit() }) continue
                 val lookup = c.getString(iLookup) ?: continue
-                val name = c.getString(iName)?.takeIf { it.isNotBlank() } ?: number
+                // Senza nome (Android usa il numero come nome) non è un contatto da mostrare: il
+                // numero resta comunque nel registro chiamate.
+                val name = c.getString(iName)?.trim()?.takeIf { n -> n.any(Char::isLetter) } ?: continue
                 val source = sourceOf(c.getString(iAccount))
                 val phone = PhoneNumber(
                     number = number,

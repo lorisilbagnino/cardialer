@@ -52,7 +52,7 @@ Le build di release sono offuscate: per leggere lo stack trace serve la mappa de
 
 In *Impostazioni › Canali di chiamata rilevati* deve comparire "Telefono Bluetooth (modulo FYT/ATOTO)". Poi apri *Diagnostica FYT*: per ogni prova (chiamata fatta, chiamata ricevuta, "Scarica rubrica") tocca *Svuota*, fai la prova e tocca *Invia su GitHub*. Serve a tarare il protocollo (`telephony/fyt/.../FytProtocol.kt`), ricavato in parte da log pubblici.
 
-Per provare senza autoradio: `tools/fakefyt` è un finto servizio `com.syu.ms` da installare sull'emulatore; i valori si cambiano con `adb shell am broadcast -n com.syu.ms/.SetValue -a com.syu.ms.SET --ei m 2 --ei c 9 --ei v 4` (modulo, codice, valore; `--es s testo` per le stringhe). Con `--es scenario stale` il download simulato contiene un registro lungo con le chiamate perse ferme a settembre, per provare l'avviso di diagnostica.
+Per provare senza autoradio: `tools/fakefyt` è un finto servizio `com.syu.ms` da installare sull'emulatore; i valori si cambiano con `adb shell am broadcast -n com.syu.ms/.SetValue -a com.syu.ms.SET --ei m 2 --ei c 9 --ei v 4` (modulo, codice, valore; `--es s testo` per le stringhe). Come il modulo vero, il comando 26 scarica solo la rubrica e i comandi 35/36/37 le liste del registro (effettuate, ricevute, perse). Con `--es scenario stale` il download simulato contiene un registro lungo con le chiamate perse ferme a settembre, per provare l'avviso di diagnostica.
 
 ## Schermate
 

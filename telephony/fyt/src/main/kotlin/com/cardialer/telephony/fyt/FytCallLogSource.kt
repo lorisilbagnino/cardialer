@@ -7,9 +7,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -19,8 +17,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Registro chiamate sulle autoradio FYT: quello del telefono, che il modulo Bluetooth scarica
- * dopo la rubrica, più le chiamate passate dall'app (così il registro è giusto anche prima del
+ * Registro chiamate sulle autoradio FYT: quello del telefono, scaricato da [FytPhoneSync] (le
+ * liste effettuate, ricevute e perse), più le chiamate passate dall'app (così il registro è giusto anche prima del
  * download). Il registro di Android su queste unità non contiene le chiamate del telefono.
  */
 @Singleton
@@ -41,20 +39,8 @@ class FytCallLogSource @Inject constructor(
     override val entries: Flow<List<CallLogEntry>> = combine(phone, own) { p, o -> FytCallLog.merge(p, o) }
     override val isBluetoothPhoneLog = true
 
-    private val pending = mutableListOf<CallLogEntry>()
-    private var downloading = false
-    private var commitJob: Job? = null
-
     init {
-        scope.launch {
-            toolkit.updates.collect { u ->
-                if (u.module != FytProtocol.MODULE_BT || toolkit.isReplay()) return@collect
-                when (u.code) {
-                    FytProtocol.U_PHONEBOOK_STATUS -> if (u.int() != FytProtocol.CALL_LOG_DOWNLOADING) commit()
-                    FytProtocol.U_CALL_LOG_ENTRY -> onEntry(u.int(), u.strings?.filterNotNull().orEmpty())
-                }
-            }
-        }
+        scope.launch { sync.callLogs.collect { commit(it) } }
         scope.launch {
             calls.callEnds.collect { end ->
                 val entry = FytCallLog.ownEntry(end, System.currentTimeMillis())
@@ -71,27 +57,13 @@ class FytCallLogSource @Inject constructor(
         sync.refresh()
     }
 
-    private fun onEntry(type: Int?, strings: List<String>) {
-        if (!downloading) {
-            downloading = true
-            pending.clear()
-        }
-        FytCallLog.phoneEntry(type, strings, pending.size)?.let { pending += it }
-        commitJob?.cancel()
-        commitJob = scope.launch {
-            delay(IDLE_COMMIT_MS)
-            commit()
-        }
-    }
-
-    private fun commit() {
-        if (!downloading) return
-        downloading = false
-        commitJob?.cancel()
-        if (pending.isEmpty()) return
-        val downloaded = pending.toList()
-        phone.value = downloaded
-        save(phoneFile, downloaded)
+    private fun commit(downloaded: List<CallLogEntry>) {
+        if (downloaded.isEmpty()) return
+        // Le liste che il modulo non ha inviato questa volta restano quelle di prima.
+        val directions = downloaded.map { it.direction }.toSet()
+        val merged = (downloaded + phone.value.filter { it.direction !in directions }).sortedByDescending { it.timestampMillis }
+        phone.value = merged
+        save(phoneFile, merged)
         // Le chiamate dell'app ormai presenti nel registro del telefono non servono più.
         val oldest = downloaded.minOf { it.timestampMillis }
         own.value = own.value.filter { it.timestampMillis >= oldest && FytCallLog.merge(downloaded, listOf(it)).size > downloaded.size }
@@ -106,7 +78,6 @@ class FytCallLogSource @Inject constructor(
         runCatching { if (file.exists()) FytCallLog.deserialize(file.readText()) else emptyList() }.getOrDefault(emptyList())
 
     private companion object {
-        const val IDLE_COMMIT_MS = 4_000L
         const val MAX_OWN = 200
     }
 }

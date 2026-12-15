@@ -1,6 +1,7 @@
 package com.cardialer.telephony.fyt
 
 import android.content.Context
+import com.cardialer.core.model.CallLogEntry
 import com.cardialer.telephony.api.PhoneSync
 import com.cardialer.telephony.api.PhoneSyncState
 import com.cardialer.telephony.api.SyncPhase
@@ -12,7 +13,9 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -24,7 +27,9 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Stato del download di rubrica e registro dal modulo Bluetooth FYT, con un controllo del
+ * Download di rubrica e registro dal modulo Bluetooth FYT. Il comando della rubrica non scarica
+ * il registro: le sue liste (effettuate, ricevute, perse) si chiedono una alla volta dopo la
+ * rubrica, e il registro completo si pubblica in [callLogs] alla fine. Tiene lo stato e un controllo del
  * registro scaricato: se qualcosa non torna (tipi sconosciuti, chiamate perse ferme a mesi
  * prima, nessuna risposta) lo segnala, così si può inviare la diagnostica.
  */
@@ -52,8 +57,20 @@ class FytPhoneSync @Inject constructor(
     private var sawContacts = false
     private var sawCalls = false
     private var requested = false
+    /** Download guidato dall'app: dopo ogni parte si chiede la lista successiva del registro. */
+    private var chained = false
     private val statuses = mutableListOf<Int>()
     private var timer: Job? = null
+
+    /** Comandi del registro ancora da inviare in questo download. */
+    private val queue = ArrayDeque<Int>()
+    /** Comando del registro in corso, per attribuirgli le voci nel riepilogo. */
+    private var currentCommand: Int? = null
+    private val calls = LinkedHashMap<String, CallLogEntry>()
+
+    private val _callLogs = MutableSharedFlow<List<CallLogEntry>>(replay = 1)
+    /** Registro scaricato dal telefono, alla fine di ogni download che ne contiene. */
+    val callLogs: SharedFlow<List<CallLogEntry>> = _callLogs
 
     init {
         scope.launch {
@@ -72,12 +89,19 @@ class FytPhoneSync @Inject constructor(
                     FytProtocol.U_PHONEBOOK_STATUS -> onStatus(u.int() ?: 0)
                     FytProtocol.U_PHONEBOOK_ENTRY -> {
                         enter(SyncPhase.CONTACTS)
-                        stats.addContact()
+                        val entry = FytContactSource.parseEntry(u.strings?.filterNotNull().orEmpty())
+                        stats.addContact(named = entry?.first != null)
                         received()
                     }
                     FytProtocol.U_CALL_LOG_ENTRY -> {
                         enter(SyncPhase.CALL_LOG)
-                        stats.addCall(u.int() ?: 0, FytCallLog.parseTime(u.string(2).orEmpty()))
+                        val type = u.int() ?: 0
+                        val strings = u.strings?.filterNotNull().orEmpty()
+                        stats.addCall(type, FytCallLog.parseTime(strings.getOrNull(2).orEmpty()), currentCommand)
+                        FytCallLog.phoneEntry(type, strings, calls.size)?.let { e ->
+                            // Le liste possono sovrapporsi: la stessa chiamata una volta sola.
+                            calls.putIfAbsent("${e.direction}|${e.number}|${e.timestampMillis}", e)
+                        }
                         received()
                     }
                 }
@@ -95,14 +119,36 @@ class FytPhoneSync @Inject constructor(
             if (_state.value.phase != SyncPhase.IDLE || awaitingCallLog) return@launch
             startSession()
             requested = true
+            startCallLists()
             _state.update { it.copy(phase = SyncPhase.REQUESTED, received = 0) }
             toolkit.cmd(FytProtocol.C_DOWNLOAD_PHONEBOOK)
             restartTimer(NO_RESPONSE_MS) {
-                _state.update { it.copy(phase = SyncPhase.IDLE) }
-                // Senza telefono collegato il silenzio del modulo è normale.
-                if (_state.value.connected) setProblem(SyncProblem.NO_RESPONSE)
+                if (_state.value.connected) {
+                    // La rubrica non risponde: si prova comunque il registro.
+                    nextCallList()
+                } else {
+                    // Senza telefono collegato il silenzio del modulo è normale.
+                    queue.clear()
+                    _state.update { it.copy(phase = SyncPhase.IDLE) }
+                }
             }
         }
+    }
+
+    private fun startCallLists() {
+        chained = true
+        queue.clear()
+        queue.addAll(FytProtocol.C_DOWNLOAD_CALL_LISTS)
+    }
+
+    /** Chiede la prossima lista del registro, o chiude il download se non ce ne sono altre. */
+    private fun nextCallList() {
+        val command = queue.removeFirstOrNull() ?: return finish()
+        currentCommand = command
+        stats.commandSent(command)
+        _state.update { it.copy(phase = SyncPhase.REQUESTED, received = 0) }
+        toolkit.cmd(command)
+        restartTimer(LIST_NO_RESPONSE_MS) { nextCallList() }
     }
 
     override fun dismissProblem() {
@@ -118,6 +164,10 @@ class FytPhoneSync @Inject constructor(
         sawContacts = false
         sawCalls = false
         requested = false
+        chained = false
+        queue.clear()
+        currentCommand = null
+        calls.clear()
     }
 
     private fun onStatus(status: Int) {
@@ -125,7 +175,8 @@ class FytPhoneSync @Inject constructor(
         when (status) {
             FytProtocol.PHONEBOOK_DOWNLOADING -> enter(SyncPhase.CONTACTS)
             FytProtocol.CALL_LOG_DOWNLOADING -> enter(SyncPhase.CALL_LOG)
-            else -> phaseEnded()
+            // Fine senza voci (lista vuota): si passa subito alla successiva.
+            else -> if (_state.value.phase == SyncPhase.REQUESTED && chained) nextCallList() else phaseEnded()
         }
     }
 
@@ -150,12 +201,26 @@ class FytPhoneSync @Inject constructor(
 
     private fun phaseEnded() {
         when (_state.value.phase) {
+            // Download chiesto dall'app: dopo ogni parte si chiede la lista successiva.
+            SyncPhase.CONTACTS, SyncPhase.CALL_LOG -> if (chained) {
+                nextCallList()
+                return
+            }
+            else -> Unit
+        }
+        when (_state.value.phase) {
             SyncPhase.CONTACTS -> {
                 awaitingCallLog = true
                 _state.update { it.copy(phase = SyncPhase.IDLE) }
                 restartTimer(CALL_LOG_WAIT_MS) {
                     awaitingCallLog = false
-                    finish()
+                    // Il modulo ha scaricato solo la rubrica: il registro lo chiede l'app.
+                    if (_state.value.connected) {
+                        startCallLists()
+                        nextCallList()
+                    } else {
+                        finish()
+                    }
                 }
             }
             SyncPhase.CALL_LOG -> finish()
@@ -168,9 +233,11 @@ class FytPhoneSync @Inject constructor(
         val now = System.currentTimeMillis()
         val problem = when {
             sawCalls -> stats.problem()
-            sawContacts && stats.contacts > 0 && requested -> SyncProblem.EMPTY_CALL_LOG
+            sawContacts && stats.contacts > 0 && chained -> SyncProblem.EMPTY_CALL_LOG
+            requested && !sawContacts && _state.value.connected -> SyncProblem.NO_RESPONSE
             else -> null
         }
+        if (calls.isNotEmpty()) _callLogs.tryEmit(calls.values.toList())
         _state.update {
             it.copy(
                 phase = SyncPhase.IDLE,
@@ -215,8 +282,16 @@ class FytPhoneSync @Inject constructor(
     private fun buildReport(now: Long, problem: SyncProblem?): String = buildString {
         appendLine("Download: ${date(now)}${if (requested) " (richiesto dall'app)" else " (avviato dal modulo)"}")
         appendLine("Telefono collegato: ${if (_state.value.connected) "sì" else "no"}")
-        appendLine("Rubrica: ${if (sawContacts) "${stats.contacts} voci" else "non scaricata"}")
+        appendLine(
+            "Rubrica: " + if (sawContacts) "${stats.contacts} voci" + (if (stats.namelessContacts > 0) ", ${stats.namelessContacts} senza nome (ignorate)" else "") else "non scaricata",
+        )
         appendLine("Registro: ${if (sawCalls) "${stats.calls} voci" else "non scaricato"}")
+        stats.byCommand.forEach { (command, types) ->
+            appendLine(
+                "  comando $command (${FytProtocol.downloadCommandName(command)}): " +
+                    if (types.isEmpty()) "nessuna voce" else types.entries.joinToString(", ") { "tipo ${it.key} ×${it.value}" },
+            )
+        }
         stats.byType.forEach { (type, t) ->
             appendLine(
                 "  tipo $type (${FytCallLog.direction(type).name.lowercase()}): ${t.count} voci, " +
@@ -236,6 +311,8 @@ class FytPhoneSync @Inject constructor(
 
     private companion object {
         const val NO_RESPONSE_MS = 25_000L
+        /** Attesa della risposta a una lista del registro: se non arriva si passa alla successiva. */
+        const val LIST_NO_RESPONSE_MS = 12_000L
         const val IDLE_MS = 6_000L
         const val CALL_LOG_WAIT_MS = 20_000L
         const val KEY_CONTACTS = "contacts"

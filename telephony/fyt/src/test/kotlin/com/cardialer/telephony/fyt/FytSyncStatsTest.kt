@@ -34,4 +34,21 @@ class FytSyncStatsTest {
         assertEquals(3, s.calls)
         assertEquals(100L, s.newestMissed())
     }
+
+    @Test fun callsAreCountedPerCommand() {
+        val s = FytSyncStats()
+        s.commandSent(37)
+        s.addCall(1, 100, command = 35)
+        s.addCall(1, 200, command = 35)
+        s.addCall(2, 300, command = 36)
+        assertEquals(mapOf(35 to mapOf(1 to 2), 36 to mapOf(2 to 1), 37 to emptyMap<Int, Int>()), s.byCommand)
+    }
+
+    @Test fun namelessContactsAreCounted() {
+        val s = FytSyncStats()
+        s.addContact(named = true)
+        s.addContact(named = false)
+        assertEquals(2, s.contacts)
+        assertEquals(1, s.namelessContacts)
+    }
 }

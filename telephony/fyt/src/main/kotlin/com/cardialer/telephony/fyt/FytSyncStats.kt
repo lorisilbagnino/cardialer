@@ -10,14 +10,26 @@ class FytSyncStats {
     val byType = sortedMapOf<Int, TypeStats>()
     var contacts = 0
         private set
+    /** Voci della rubrica senza nome: non diventano contatti. */
+    var namelessContacts = 0
+        private set
+    /** Per ogni comando di download del registro: quante voci per tipo (vuoto = nessuna). */
+    val byCommand = sortedMapOf<Int, MutableMap<Int, Int>>()
 
     val calls: Int get() = byType.values.sumOf { it.count }
 
-    fun addContact() {
+    fun addContact(named: Boolean = true) {
         contacts++
+        if (!named) namelessContacts++
     }
 
-    fun addCall(type: Int, timeMillis: Long) {
+    /** Il comando [command] è stato inviato: compare nel riepilogo anche se non risponde. */
+    fun commandSent(command: Int) {
+        byCommand.getOrPut(command) { sortedMapOf() }
+    }
+
+    fun addCall(type: Int, timeMillis: Long, command: Int? = null) {
+        command?.let { byCommand.getOrPut(it) { sortedMapOf() }.merge(type, 1, Int::plus) }
         val old = byType[type]
         val dated = timeMillis > 0
         byType[type] = if (old == null) {
@@ -48,7 +60,9 @@ class FytSyncStats {
 
     fun clear() {
         byType.clear()
+        byCommand.clear()
         contacts = 0
+        namelessContacts = 0
     }
 
     companion object {

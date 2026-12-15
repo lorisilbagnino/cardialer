@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -31,6 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -109,7 +111,11 @@ private fun Recents(modifier: Modifier, viewModel: RecentsViewModel) {
                 Text(stringResource(R.string.recents_none), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
             }
         } else {
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
+            val listState = rememberLazyListState()
+            // Nuove chiamate (o un download) in cima: si torna all'inizio invece di restare più in basso.
+            val newest = ui.rows.firstOrNull { it is RecentsRow.Item }?.key
+            LaunchedEffect(newest) { listState.scrollToItem(0) }
+            LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(bottom = 16.dp)) {
                 items(ui.rows, key = { it.key }) { row ->
                     when (row) {
                         is RecentsRow.Day -> Text(

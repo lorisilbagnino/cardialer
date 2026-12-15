@@ -55,30 +55,39 @@ public class ToolkitService extends Service {
     /** Scenario del download simulato: null = normale, "stale" = perse ferme a settembre. */
     public static volatile String SCENARIO = null;
 
-    /** Come il chip: voci di rubrica (stato 2), poi registro chiamate (stato 4), poi fine (1). */
+    /** Come il chip con il comando 26 ("PK"): solo la rubrica (stato 2 per voce, poi 1). */
     static void simulateDownload() {
-        String[][] book = {{"Mario Rossi", "3331234567"}, {"Anna Ferrari", "+393394455667"}, {"Officina", "0301234567"}};
+        String[][] book = {{"Mario Rossi", "3331234567"}, {"Anna Ferrari", "+393394455667"}, {"Officina", "0301234567"}, {"", "3480001122"}};
         for (String[] e : book) {
             sendOnce(2, 29, new int[]{2}, null);
             sendOnce(2, 22, null, e);
         }
-        String now = new java.text.SimpleDateFormat("yyyy/MM/dd HH:mm:ss", java.util.Locale.ROOT).format(new java.util.Date());
-        String earlier = new java.text.SimpleDateFormat("yyyy/MM/dd HH:mm:ss", java.util.Locale.ROOT).format(new java.util.Date(System.currentTimeMillis() - 3_600_000L));
-        Object[][] log = {{3, "Mario Rossi", "3331234567", now}, {1, "", "0301234567", earlier}, {2, "Anna Ferrari", "+393394455667", earlier}};
-        if ("stale".equals(SCENARIO)) {
-            // Registro lungo con le perse ferme a settembre (il caso dell'ATOTO).
-            java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy/MM/dd HH:mm:ss", java.util.Locale.ROOT);
-            log = new Object[31][];
-            for (int i = 0; i < 30; i++) {
-                log[i] = new Object[]{i % 2 + 1, "Anna Ferrari", "+393394455667", f.format(new java.util.Date(System.currentTimeMillis() - i * 7_200_000L))};
-            }
-            log[30] = new Object[]{3, "Mario Rossi", "3331234567", "2026/09/10 18:30:00"};
+        sendOnce(2, 29, new int[]{1}, null);
+    }
+
+    /** Come il chip con i comandi 35/36/37 ("PH"/"PI"/"PJ"): una lista del registro (stato 4 per voce, poi 3). */
+    static void simulateCallList(int command) {
+        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy/MM/dd HH:mm:ss", java.util.Locale.ROOT);
+        long now = System.currentTimeMillis();
+        java.util.List<Object[]> log = new java.util.ArrayList<>();
+        int type = command - 34; // 1 effettuate, 2 ricevute, 3 perse
+        boolean stale = "stale".equals(SCENARIO);
+        if (type == 1) {
+            log.add(new Object[]{"", "0301234567", f.format(new java.util.Date(now - 3_600_000L))});
+            if (stale) for (int i = 0; i < 15; i++) log.add(new Object[]{"Anna Ferrari", "+393394455667", f.format(new java.util.Date(now - i * 14_400_000L))});
+        } else if (type == 2) {
+            log.add(new Object[]{"Anna Ferrari", "+393394455667", f.format(new java.util.Date(now - 3_600_000L))});
+            if (stale) for (int i = 0; i < 15; i++) log.add(new Object[]{"Anna Ferrari", "+393394455667", f.format(new java.util.Date(now - 7_200_000L - i * 14_400_000L))});
+        } else {
+            // Nello scenario "stale" le perse sono ferme a settembre (il caso dell'ATOTO).
+            log.add(new Object[]{"Mario Rossi", "3331234567", stale ? "2026/09/10 18:30:00" : f.format(new java.util.Date(now))});
+            if (!stale) log.add(new Object[]{"", "3480001122", f.format(new java.util.Date(now - 600_000L))});
         }
         for (Object[] e : log) {
             sendOnce(2, 29, new int[]{4}, null);
-            sendOnce(2, 35, new int[]{(Integer) e[0]}, new String[]{(String) e[1], (String) e[2], (String) e[3]});
+            sendOnce(2, 35, new int[]{type}, new String[]{(String) e[0], (String) e[1], (String) e[2]});
         }
-        sendOnce(2, 29, new int[]{1}, null);
+        sendOnce(2, 29, new int[]{3}, null);
     }
 
     static synchronized void sendOnce(int module, int code, int[] ints, String[] strings) {
@@ -108,6 +117,8 @@ public class ToolkitService extends Service {
                         push(2, 32);
                     } else if (id == 2 && c == 26) {
                         new Thread(ToolkitService::simulateDownload).start();
+                    } else if (id == 2 && c >= 35 && c <= 37) {
+                        new Thread(() -> simulateCallList(c)).start();
                     }
                     break;
                 }

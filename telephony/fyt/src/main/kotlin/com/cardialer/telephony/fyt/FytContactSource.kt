@@ -99,14 +99,13 @@ class FytContactSource @Inject constructor(
     }
 
     private fun onEntry(strings: List<String>) {
-        // La stringa composta soprattutto da cifre è il numero, l'altra il nome.
-        val number = strings.firstOrNull { s -> s.count(Char::isDigit) >= 3 && s.count(Char::isLetter) == 0 } ?: return
-        val name = strings.firstOrNull { it != number && it.isNotBlank() } ?: number
+        val (name, number) = parseEntry(strings) ?: return
         if (!downloading) {
             downloading = true
             pending.clear()
         }
-        pending += name to number
+        // Le voci senza nome (numeri non salvati in rubrica sul telefono) non sono contatti.
+        if (name != null) pending += name to number
         scheduleCommit()
     }
 
@@ -126,10 +125,20 @@ class FytContactSource @Inject constructor(
 
     private fun load(): List<Contact> = runCatching {
         if (!cacheFile.exists()) return@runCatching emptyList()
-        build(cacheFile.readLines().mapNotNull { line -> line.split('\t').takeIf { it.size == 2 }?.let { it[0] to it[1] } })
+        build(cacheFile.readLines().mapNotNull { line -> line.split('\t').takeIf { it.size == 2 && it[0].any(Char::isLetter) }?.let { it[0] to it[1] } })
     }.getOrDefault(emptyList())
 
-    private companion object {
-        const val IDLE_COMMIT_MS = 4_000L
+    companion object {
+        private const val IDLE_COMMIT_MS = 4_000L
+
+        /**
+         * Voce della rubrica [nome, numero]: la stringa composta da cifre è il numero, l'altra il
+         * nome; il nome è `null` se manca o è anch'esso un numero.
+         */
+        fun parseEntry(strings: List<String>): Pair<String?, String>? {
+            val number = strings.firstOrNull { s -> s.count(Char::isDigit) >= 3 && s.count(Char::isLetter) == 0 } ?: return null
+            val name = strings.firstOrNull { it != number && it.isNotBlank() }?.trim()
+            return name?.takeIf { n -> n.any(Char::isLetter) } to number
+        }
     }
 }

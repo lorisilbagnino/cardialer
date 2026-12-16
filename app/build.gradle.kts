@@ -21,8 +21,8 @@ android {
         applicationId = "com.cardialer.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 19
-        versionName = "0.10.0"
+        versionCode = 20
+        versionName = "0.10.1"
 
         // Aggiornamenti in-app dalle release GitHub. Il token (sola lettura, solo questo
         // repository) si mette in local.properties, che non va su git:

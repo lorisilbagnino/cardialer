@@ -1,8 +1,7 @@
 package com.cardialer.app.ui.favorites
 
 import com.cardialer.app.ui.common.displayNumber
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -34,6 +33,10 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -67,6 +70,7 @@ import com.cardialer.core.model.Contact
 import com.cardialer.core.model.DataSource
 import com.cardialer.core.model.FavoritesLayout
 import com.cardialer.core.model.PhoneNumber
+import com.cardialer.core.model.PhoneNumbers
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyGridState
 import sh.calvin.reorderable.rememberReorderableLazyListState
@@ -88,10 +92,23 @@ fun FavoritesScreen(modifier: Modifier = Modifier, viewModel: FavoritesViewModel
     val commit = { viewModel.reorder(items.map { it.key }) }
     LaunchedEffect(list.isEmpty()) { if (list.isEmpty()) editing = false }
 
+    val frequentTabSaved by viewModel.frequentTab.collectAsStateWithLifecycle()
+    // Le tab compaiono solo se ci sono frequenti; mentre si riordinano i preferiti restano nascoste.
+    val showTabs = frequent.isNotEmpty() && !editing
+    val onFrequent = showTabs && frequentTabSaved
+    val onCallFrequent = { item: FrequentItem -> placeCall(context, item.number) }
+    val onLongPressFrequent = { item: FrequentItem -> item.contact?.let { frequentSheet = it }; Unit }
+
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.nav_favorites), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
-            if (list.isNotEmpty()) {
+            if (showTabs) {
+                Box(Modifier.weight(1f)) {
+                    FavoritesTabs(onFrequent, viewModel::showFrequentTab)
+                }
+            } else {
+                Text(stringResource(R.string.nav_favorites), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+            }
+            if (list.isNotEmpty() || onFrequent) {
                 IconButton(onClick = viewModel::toggleLayout, modifier = Modifier.size(64.dp)) {
                     Icon(
                         if (layout == FavoritesLayout.GRID) Icons.AutoMirrored.Filled.ViewList else Icons.Filled.GridView,
@@ -99,6 +116,8 @@ fun FavoritesScreen(modifier: Modifier = Modifier, viewModel: FavoritesViewModel
                         modifier = Modifier.size(32.dp),
                     )
                 }
+            }
+            if (list.isNotEmpty() && !onFrequent) {
                 IconButton(onClick = { editing = !editing }, modifier = Modifier.size(64.dp)) {
                     Icon(
                         if (editing) Icons.Filled.Check else Icons.Filled.Edit,
@@ -118,13 +137,12 @@ fun FavoritesScreen(modifier: Modifier = Modifier, viewModel: FavoritesViewModel
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when {
+                onFrequent && layout == FavoritesLayout.GRID -> FrequentGrid(frequent, onCallFrequent, onLongPressFrequent)
+                onFrequent -> FrequentList(frequent, onCallFrequent, onLongPressFrequent)
                 list.isEmpty() -> EmptyFavorites(importable.size, viewModel::importStarred)
                 layout == FavoritesLayout.GRID -> FavoritesGrid(items, editing, { items = it }, commit, viewModel::remove, onCall = { placeCall(context, it.numberToCall) }, onLongPress = { sheetKey = it.key })
                 else -> FavoritesList(items, editing, { items = it }, commit, viewModel::remove, onCall = { placeCall(context, it.numberToCall) }, onLongPress = { sheetKey = it.key })
             }
-        }
-        if (frequent.isNotEmpty() && !editing) {
-            FrequentRow(frequent, onCall = { placeCall(context, it.number) }, onLongPress = { item -> item.contact?.let { frequentSheet = it } })
         }
     }
 
@@ -164,25 +182,89 @@ fun FavoritesScreen(modifier: Modifier = Modifier, viewModel: FavoritesViewModel
     }
 }
 
-/** Numeri chiamati spesso: una riga di avatar sotto i preferiti. */
+/** Selettore Preferiti | Frequenti, con pulsanti alti per il tocco in auto. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun FavoritesTabs(onFrequent: Boolean, onSelect: (Boolean) -> Unit) {
+    val labels = listOf(R.string.nav_favorites, R.string.favorites_frequent)
+    SingleChoiceSegmentedButtonRow(Modifier.widthIn(max = 480.dp).fillMaxWidth()) {
+        labels.forEachIndexed { index, label ->
+            val frequentButton = index == 1
+            SegmentedButton(
+                selected = onFrequent == frequentButton,
+                onClick = { onSelect(frequentButton) },
+                shape = SegmentedButtonDefaults.itemShape(index, labels.size),
+                modifier = Modifier.heightIn(min = 56.dp),
+            ) {
+                Text(stringResource(label), style = MaterialTheme.typography.titleMedium, maxLines = 1)
+            }
+        }
+    }
+}
+
+private fun FrequentItem.asContact() = contact ?: Contact(number, name, listOf(PhoneNumber(number)), DataSource.DEVICE)
+
+/** Numeri chiamati spesso, a riquadri come i preferiti (senza riordino: l'ordine è per frequenza). */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun FrequentRow(items: List<FrequentItem>, onCall: (FrequentItem) -> Unit, onLongPress: (FrequentItem) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.favorites_frequent), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(items, key = { it.number }) { item ->
-                Column(
-                    Modifier
-                        .width(136.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .combinedClickable(onClick = { onCall(item) }, onLongClick = { onLongPress(item) })
-                        .padding(vertical = 8.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    ContactAvatar(item.contact ?: Contact(item.number, item.name, emptyList(), DataSource.DEVICE), size = 64.dp)
-                    Text(item.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+private fun FrequentGrid(items: List<FrequentItem>, onCall: (FrequentItem) -> Unit, onLongPress: (FrequentItem) -> Unit) {
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(168.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        items(items, key = { it.number }) { item ->
+            Column(
+                Modifier
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainer)
+                    .combinedClickable(role = Role.Button, onClick = { onCall(item) }, onLongClick = { onLongPress(item) })
+                    .padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                ContactAvatar(item.asContact(), size = 96.dp)
+                Text(
+                    item.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    minLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun FrequentList(items: List<FrequentItem>, onCall: (FrequentItem) -> Unit, onLongPress: (FrequentItem) -> Unit) {
+    LazyColumn(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        items(items, key = { it.number }) { item ->
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 88.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainer)
+                    .combinedClickable(role = Role.Button, onClick = { onCall(item) }, onLongClick = { onLongPress(item) })
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                ContactAvatar(item.asContact())
+                Column(Modifier.weight(1f)) {
+                    Text(item.name, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    val number = item.contact?.numbers?.firstOrNull { PhoneNumbers.sameNumber(it.number, item.number) }
+                    Text(
+                        if (number != null) "${numberTypeLabel(number)} · ${displayNumber(item.number)}" else displayNumber(item.number),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
                 }
             }
         }

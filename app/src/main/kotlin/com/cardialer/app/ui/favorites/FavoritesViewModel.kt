@@ -61,6 +61,13 @@ class FavoritesViewModel @Inject constructor(
         contacts.filter { it.isStarred && it.key !in keys }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    val frequentTab: StateFlow<Boolean> = settingsRepository.settings.map { it.frequentTab }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    fun showFrequentTab(show: Boolean) {
+        viewModelScope.launch { settingsRepository.setFrequentTab(show) }
+    }
+
     fun toggleLayout() {
         viewModelScope.launch {
             settingsRepository.setFavoritesLayout(if (layout.value == FavoritesLayout.GRID) FavoritesLayout.LIST else FavoritesLayout.GRID)

@@ -52,6 +52,8 @@ data class AppSettings(
     val ringtoneUri: String? = null,
     /** Sezione "Frequenti" nei preferiti, ricavata dal registro chiamate. */
     val showFrequent: Boolean = true,
+    /** Ultima tab aperta nella schermata Preferiti: i frequenti invece dei preferiti. */
+    val frequentTab: Boolean = false,
     /** Preferiti separati per ogni telefono collegato (auto usata da più persone). */
     val favoritesPerPhone: Boolean = false,
     /** Cerca su internet (Google Places) i numeri non in rubrica; serve [placesApiKey]. */

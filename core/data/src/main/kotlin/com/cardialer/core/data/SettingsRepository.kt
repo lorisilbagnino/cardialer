@@ -55,6 +55,7 @@ class SettingsRepository @Inject constructor(
             ownRingtone = p[OWN_RINGTONE] ?: defaults.ownRingtone,
             ringtoneUri = p[RINGTONE_URI]?.takeIf { it.isNotEmpty() },
             showFrequent = p[SHOW_FREQUENT] ?: defaults.showFrequent,
+            frequentTab = p[FREQUENT_TAB] ?: defaults.frequentTab,
             favoritesPerPhone = p[FAVORITES_PER_PHONE] ?: defaults.favoritesPerPhone,
             onlineLookup = p[ONLINE_LOOKUP] ?: defaults.onlineLookup,
             placesApiKey = p[PLACES_API_KEY] ?: defaults.placesApiKey,
@@ -97,6 +98,7 @@ class SettingsRepository @Inject constructor(
     suspend fun setOwnRingtone(enabled: Boolean) = edit { it[OWN_RINGTONE] = enabled }
     suspend fun setRingtoneUri(uri: String?) = edit { it[RINGTONE_URI] = uri.orEmpty() }
     suspend fun setShowFrequent(enabled: Boolean) = edit { it[SHOW_FREQUENT] = enabled }
+    suspend fun setFrequentTab(enabled: Boolean) = edit { it[FREQUENT_TAB] = enabled }
     suspend fun setFavoritesPerPhone(enabled: Boolean) = edit { it[FAVORITES_PER_PHONE] = enabled }
     suspend fun setOnlineLookup(enabled: Boolean) = edit { it[ONLINE_LOOKUP] = enabled }
     suspend fun setPlacesApiKey(key: String) = edit { it[PLACES_API_KEY] = key.trim() }
@@ -137,6 +139,7 @@ class SettingsRepository @Inject constructor(
         val OWN_RINGTONE = booleanPreferencesKey("own_ringtone")
         val RINGTONE_URI = stringPreferencesKey("ringtone_uri")
         val SHOW_FREQUENT = booleanPreferencesKey("show_frequent")
+        val FREQUENT_TAB = booleanPreferencesKey("frequent_tab")
         val FAVORITES_PER_PHONE = booleanPreferencesKey("favorites_per_phone")
         val ONLINE_LOOKUP = booleanPreferencesKey("online_lookup")
         val PLACES_API_KEY = stringPreferencesKey("places_api_key")
